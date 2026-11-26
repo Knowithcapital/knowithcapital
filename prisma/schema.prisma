@@ -345,26 +345,40 @@ model Faq {
 }
 
 // ── Curated product lists shown on the Indian Market page (Admin → Products) ──
-// SIF, Gift City and PMS have no free data feed, so they are maintained by hand or via Excel upload.
+// SIF, AIF, Gift City and PMS have no free data feed, so they are maintained by hand or via Excel upload.
+// Fields follow the standard performance listing: manager, category, inception, AUM, benchmark, returns from
+// 1 month to since inception, and the category rank.
 model ProductListing {
-  id            String   @id @default(uuid())
-  category      String   // SIF | GIFT_CITY | PMS
-  name          String
-  provider      String?  // AMC / PMS manager / fund house
-  strategy      String?  // strategy or sub-category, e.g. "Equity Long-Short"
-  minInvestment String?  // free text, e.g. "₹10 lakh"
-  return1y      Float?
-  return3y      Float?
-  return5y      Float?
-  aum           String?  // free text, e.g. "₹1,250 Cr"
-  benchmark     String?
-  fees          String?
-  notes         String?
-  url           String?
-  sortOrder     Int      @default(0)
-  isActive      Boolean  @default(true)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id                   String    @id @default(uuid())
+  category             String    // SIF | AIF | GIFT_CITY | PMS
+  name                 String    // the product, e.g. "Core Fund"
+  provider             String?   // the manager, e.g. "Stallion Asset Pvt Ltd"
+  logoUrl              String?   // the manager's logo
+  subCategory          String?   // e.g. "Multi Cap & Flexi Cap"
+  strategy             String?   // e.g. "Equity"
+  benchmark            String?   // e.g. "BSE 500 TRI"
+  inceptionDate        DateTime? @db.Date
+  aumCr                Float?    // AUM in ₹ crore
+  rank3y               Int?      // rank by 3-year return within its category ...
+  rankOf               Int?      // ... out of this many products
+  return1m             Float?
+  return3m             Float?
+  return6m             Float?
+  return1y             Float?
+  return2y             Float?
+  return3y             Float?
+  return5y             Float?
+  return10y            Float?
+  returnSinceInception Float?
+  returnsAsOn          DateTime? @db.Date
+  minInvestment        String?   // free text, e.g. "₹50 lakh"
+  fees                 String?
+  notes                String?
+  url                  String?
+  sortOrder            Int       @default(0)
+  isActive             Boolean   @default(true)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
 
   @@index([category, isActive, sortOrder])
 }

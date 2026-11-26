@@ -7,7 +7,7 @@ This guide explains, page by page, **what the website shows, where every piece o
 | Page of the website | Guide |
 |---|---|
 | Home, Approach, Services, About, Why Choose Us, footer | [01 — Home and company pages](01-home-and-company-pages.md) |
-| Markets (Global, Indian mutual funds, ETFs, SIF, Gift City, PMS) | [02 — Markets](02-markets.md) |
+| Markets (Global, Indian mutual funds, ETFs, SIF, AIF, Gift City, PMS) | [02 — Markets](02-markets.md) |
 | Insights and Perspectives | [03 — Insights](03-insights.md) |
 | Quiz (investor games) | [04 — Quiz](04-quiz.md) |
 | Calculators | [05 — Calculators](05-calculators.md) |

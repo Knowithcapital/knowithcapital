@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     if (!isProductCategory(body.category)) {
-      return NextResponse.json({ error: 'category must be SIF, GIFT_CITY or PMS' }, { status: 400 });
+      return NextResponse.json({ error: 'category must be SIF, AIF, GIFT_CITY or PMS' }, { status: 400 });
     }
     const category = body.category;
     const inputs: ProductInput[] = Array.isArray(body.rows) ? body.rows : [body.product ?? {}];

@@ -8,15 +8,18 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: NextRequest) {
   const category = req.nextUrl.searchParams.get('category');
   if (!isProductCategory(category)) {
-    return NextResponse.json({ error: 'category must be SIF, GIFT_CITY or PMS' }, { status: 400 });
+    return NextResponse.json({ error: 'category must be SIF, AIF, GIFT_CITY or PMS' }, { status: 400 });
   }
   try {
     const products = await prisma.productListing.findMany({
       where: { category, isActive: true },
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
       select: {
-        id: true, category: true, name: true, provider: true, strategy: true, minInvestment: true,
-        return1y: true, return3y: true, return5y: true, aum: true, benchmark: true, fees: true, notes: true, url: true,
+        id: true, category: true, name: true, provider: true, logoUrl: true, subCategory: true, strategy: true, benchmark: true,
+        inceptionDate: true, aumCr: true, rank3y: true, rankOf: true,
+        return1m: true, return3m: true, return6m: true, return1y: true, return2y: true, return3y: true, return5y: true,
+        return10y: true, returnSinceInception: true, returnsAsOn: true,
+        minInvestment: true, fees: true, notes: true, url: true,
       },
     });
     return NextResponse.json({ products }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } });

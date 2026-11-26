@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { ExternalLink, Search } from 'lucide-react';
-import { PRODUCT_CATEGORIES, type Product, type ProductCategory } from '@/lib/products';
+import { inceptionAge, PRODUCT_CATEGORIES, RETURN_PERIODS, type Product, type ProductCategory } from '@/lib/products';
 import DataTable, { type Column } from './DataTable';
 import styles from './page.module.css';
 
@@ -367,46 +367,100 @@ function FundsExplorer({ kind }: { kind: Kind }) {
   );
 }
 
-// ── SIF / Gift City / PMS (curated lists) ───────────────────────
+// ── SIF / AIF / Gift City / PMS (curated lists, card layout) ────
 
-const productColumns: Column<Product>[] = [
-  {
-    key: 'name', label: 'Name', sticky: true, sortValue: p => p.name,
-    render: (p, i) => (
-      <div className={styles.fundCell}>
-        <span className={styles.rankNum}>{i + 1}</span>
-        <div>
-          <div className={styles.fundName}>{p.name}</div>
-          {p.provider && <div className={styles.fundMeta}>{p.provider}</div>}
-        </div>
-      </div>
-    ),
-  },
-  { key: 'strategy', label: 'Strategy', sortValue: p => p.strategy, render: p => p.strategy ?? '—' },
-  { key: 'min', label: 'Min. investment', sortValue: p => p.minInvestment, render: p => p.minInvestment ?? '—' },
-  { key: 'r1', label: '1Y Return', numeric: true, sortValue: p => p.return1y, render: p => <Ret v={p.return1y} bold /> },
-  { key: 'r3', label: '3Y Return', numeric: true, sortValue: p => p.return3y, render: p => <Ret v={p.return3y} /> },
-  { key: 'r5', label: '5Y Return', numeric: true, sortValue: p => p.return5y, render: p => <Ret v={p.return5y} /> },
-  { key: 'aum', label: 'AUM', numeric: true, sortValue: p => p.aum, render: p => p.aum ?? '—' },
-  { key: 'fees', label: 'Fees', render: p => <span className={styles.wrapCell}>{p.fees ?? '—'}</span> },
-  {
-    key: 'notes', label: 'Notes',
-    render: p => (
-      <span className={styles.wrapCell}>
-        {p.notes}
-        {p.url && (
-          <a href={p.url} target="_blank" rel="noopener noreferrer" className={styles.extLink} aria-label={`More about ${p.name}`}>
-            <ExternalLink className={styles.sortIcon} />
-          </a>
-        )}
-        {!p.notes && !p.url && '—'}
-      </span>
-    ),
-  },
+type ProductSort = 'rank' | 'r1y' | 'r3y' | 'r5y' | 'aum' | 'name';
+
+const SORTS: { id: ProductSort; label: string }[] = [
+  { id: 'rank', label: 'Category rank (3Y)' },
+  { id: 'r1y', label: '1 year return' },
+  { id: 'r3y', label: '3 year return' },
+  { id: 'r5y', label: '5 year return' },
+  { id: 'aum', label: 'AUM' },
+  { id: 'name', label: 'Name' },
 ];
+
+/** Missing values always sink to the bottom. */
+function sortProducts(list: Product[], by: ProductSort): Product[] {
+  const high = (a: number | null, b: number | null) => (a === null ? (b === null ? 0 : 1) : b === null ? -1 : b - a);
+  const sorted = [...list];
+  sorted.sort((a, b) => {
+    switch (by) {
+      case 'rank': return a.rank3y === null ? (b.rank3y === null ? 0 : 1) : b.rank3y === null ? -1 : a.rank3y - b.rank3y;
+      case 'r1y': return high(a.return1y, b.return1y);
+      case 'r3y': return high(a.return3y, b.return3y);
+      case 'r5y': return high(a.return5y, b.return5y);
+      case 'aum': return high(a.aumCr, b.aumCr);
+      default: return a.name.localeCompare(b.name);
+    }
+  });
+  return sorted;
+}
+
+const crore = (v: number | null) => (v === null ? '—' : `₹${v.toLocaleString('en-IN', { maximumFractionDigits: 2 })} Cr`);
+
+function ProductCard({ p }: { p: Product }) {
+  const age = inceptionAge(p.inceptionDate);
+  const since = shortDate(p.inceptionDate ?? undefined);
+  const title = p.provider ? `${p.provider} – ${p.name}` : p.name;
+  return (
+    <article className={styles.productCard}>
+      <header className={styles.pcHead}>
+        {p.logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={p.logoUrl} alt="" className={styles.pcLogo} loading="lazy" />
+        ) : (
+          <span className={styles.pcLogoFallback} aria-hidden="true">{(p.provider ?? p.name).charAt(0).toUpperCase()}</span>
+        )}
+        <div className={styles.pcTitle}>
+          <h3>{title}</h3>
+          {p.subCategory && <span className={styles.pcBadge}>{p.subCategory}</span>}
+        </div>
+        {p.rank3y !== null && p.rankOf !== null && (
+          <div className={styles.pcRank}>
+            <span>Category Rank (3Y)</span>
+            <strong>{p.rank3y} <small>of {p.rankOf}</small></strong>
+          </div>
+        )}
+      </header>
+
+      <dl className={styles.pcFacts}>
+        <div><dt>Inception</dt><dd>{since ? `${since}${age ? ` (${age})` : ''}` : '—'}</dd></div>
+        <div><dt>AUM</dt><dd>{crore(p.aumCr)}</dd></div>
+        <div><dt>Strategy</dt><dd>{p.strategy ?? '—'}</dd></div>
+        <div><dt>Benchmark</dt><dd>{p.benchmark ?? '—'}</dd></div>
+        {p.minInvestment && <div><dt>Min. investment</dt><dd>{p.minInvestment}</dd></div>}
+        {p.fees && <div><dt>Fees</dt><dd>{p.fees}</dd></div>}
+      </dl>
+
+      <div className={styles.pcReturns} role="group" aria-label="Returns">
+        {RETURN_PERIODS.map(r => (
+          <div key={r.key} className={styles.pcReturn}>
+            <span>{r.label}</span>
+            <Ret v={p[r.key]} bold />
+          </div>
+        ))}
+      </div>
+
+      {(p.notes || p.url || p.returnsAsOn) && (
+        <footer className={styles.pcFoot}>
+          {p.notes && <span>{p.notes}</span>}
+          {p.returnsAsOn && <span className={styles.pcAsOn}>Returns as on {formatDate(p.returnsAsOn.slice(0, 10))}</span>}
+          {p.url && (
+            <a href={p.url} target="_blank" rel="noopener noreferrer" className={styles.extLink}>
+              More about this product <ExternalLink className={styles.sortIcon} />
+            </a>
+          )}
+        </footer>
+      )}
+    </article>
+  );
+}
 
 function ProductCatalog({ category }: { category: ProductCategory }) {
   const [state, setState] = useState<{ category: ProductCategory; products: Product[] | null } | null>(null);
+  const [sort, setSort] = useState<ProductSort>('rank');
+  const [query, setQuery] = useState('');
   const meta = PRODUCT_CATEGORIES.find(c => c.id === category)!;
 
   useEffect(() => {
@@ -419,6 +473,15 @@ function ProductCatalog({ category }: { category: ProductCategory }) {
   }, [category]);
 
   const products = state?.category === category ? state.products : null;
+  const shown = useMemo(() => {
+    if (!products) return [];
+    const q = query.trim().toLowerCase();
+    const filtered = q
+      ? products.filter(p => [p.name, p.provider, p.subCategory, p.strategy].some(v => v?.toLowerCase().includes(q)))
+      : products;
+    return sortProducts(filtered, sort);
+  }, [products, query, sort]);
+
   if (products === null) return <div className={styles.loading}>Loading {meta.full}…</div>;
 
   if (products.length === 0) {
@@ -433,21 +496,31 @@ function ProductCatalog({ category }: { category: ProductCategory }) {
 
   return (
     <>
-      <p className={styles.categoryLine}>{meta.full} · {products.length} listed · click a column heading to sort</p>
-      <DataTable
-        key={category}
-        rows={products}
-        columns={productColumns}
-        getKey={p => p.id}
-        defaultSort={{ key: 'r1', dir: 'desc' }}
-        noun="products"
-        emptyText="No products listed."
-      />
+      <div className={styles.controls}>
+        <label className={styles.search}>
+          <Search className={styles.searchIcon} />
+          <input value={query} onChange={e => setQuery(e.target.value)} placeholder={`Search ${meta.label} by name, manager or category`} aria-label={`Search ${meta.label}`} />
+        </label>
+        <label className={styles.pcSort}>
+          Sort by
+          <select value={sort} onChange={e => setSort(e.target.value as ProductSort)} className={styles.select}>
+            {SORTS.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
+          </select>
+        </label>
+      </div>
+      <p className={styles.categoryLine}>{meta.full} · {shown.length} of {products.length} listed</p>
+
+      <div className={styles.pcList}>
+        {shown.map(p => <ProductCard key={p.id} p={p} />)}
+        {shown.length === 0 && <p className={styles.metaNote}>No products match “{query}”.</p>}
+      </div>
+
       <div className={styles.footer}>
-        <p>Details are curated by Knowith Capital from provider disclosures and are updated periodically. Returns, where shown, are as reported by the provider and may not be audited.</p>
+        <p>Details are curated by Knowith Capital from provider disclosures and are updated periodically. Returns are as reported by the provider, are not audited, and periods longer than one year are annualised.</p>
         <p>
           {category === 'PMS' && 'Portfolio Management Services carry market risk and are suitable only for eligible investors; returns are not guaranteed. '}
           {category === 'SIF' && 'Specialized Investment Funds are a new product category with a higher minimum investment; read the scheme documents carefully. '}
+          {category === 'AIF' && 'Alternative Investment Funds are privately pooled vehicles with a high minimum commitment and limited liquidity; read the placement memorandum carefully. '}
           {category === 'GIFT_CITY' && 'Gift City (IFSC) products are denominated in foreign currency and are subject to the Liberalised Remittance Scheme and tax rules; seek advice before investing. '}
           Past performance is not indicative of future returns.
         </p>
@@ -468,6 +541,7 @@ const HEADINGS: Record<ProductTab, { title: string; subtitle: string }> = {
   mf: { title: 'Top Performing Mutual Funds', subtitle: 'Every open-ended Regular-plan fund in each category, ranked on NAV returns published by AMFI.' },
   etf: { title: 'Exchange Traded Funds', subtitle: 'Equity, gold, silver, debt and international ETFs with NAV-based returns published by AMFI.' },
   SIF: { title: 'Specialized Investment Funds', subtitle: 'A curated look at SIF strategies, which sit between mutual funds and PMS.' },
+  AIF: { title: 'Alternative Investment Funds', subtitle: 'A curated look at Category I, II and III AIF strategies for eligible investors.' },
   GIFT_CITY: { title: 'Gift City Funds', subtitle: 'Curated funds from the GIFT City (IFSC) for global diversification.' },
   PMS: { title: 'Portfolio Management Services', subtitle: 'A curated look at PMS strategies for eligible investors.' },
 };

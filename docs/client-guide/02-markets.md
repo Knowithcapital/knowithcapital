@@ -1,6 +1,6 @@
 # 02 — Markets
 
-The Markets page (`/market-concentration`) has two views, switched at the top: **Global Markets** and **Indian Market**. The Indian Market view has five tabs: **Mutual Funds, ETFs, SIF, Gift City, PMS**.
+The Markets page (`/market-concentration`) has two views, switched at the top: **Global Markets** and **Indian Market**. The Indian Market view has six tabs: **Mutual Funds, ETFs, SIF, AIF, Gift City, PMS**.
 
 ---
 
@@ -75,18 +75,18 @@ The Markets page (`/market-concentration`) has two views, switched at the top: *
 
 ---
 
-## Indian Market — SIF, Gift City, PMS
+## Indian Market — SIF, AIF, Gift City, PMS
 
-- **What visitors see:** a table of the curated products (name, provider, strategy, minimum investment, 1/3/5-year returns, AUM, fees, notes and a link). Until you add products, the tab says "We are curating this list".
-- **Where it comes from [admin]:** there is no free data feed for these, so **you supply it** in Admin → Products, by typing rows or uploading an Excel/CSV sheet. A downloadable template is on that page.
+- **What visitors see:** one card per product, laid out like the reference listing: manager logo, manager – product name, sub-category badge (e.g. Multi Cap & Flexi Cap), category rank by 3-year return (e.g. 1 of 383), inception date with age, AUM in crore, strategy, benchmark, and returns for 1M / 3M / 6M / 1Y / 2Y / 3Y / 5Y / 10Y / Since Inception. Minimum investment, fees, a note, the "returns as on" date and a link show when filled in. Visitors can search and sort (rank, 1Y/3Y/5Y return, AUM, name). Until you add products, the tab says "We are curating this list".
+- **Where it comes from [admin]:** there is no free data feed for these, so **you supply it** in Admin → Products, by typing rows or uploading an Excel/CSV sheet. A downloadable template with every column is on that page; the headings are matched loosely (1M, 3Y, AUM (Cr), Since Inception, Category Rank (3Y), "1 of 383" in one cell, and so on). "NA" is treated as blank.
 - **Where it is stored:** the website database (the products table).
 - **Logic:** none. What you enter is what visitors see. You can hide a row without deleting it.
-- **Waiting on:** your sample sheet and the columns you want (see the action checklist).
+- **Waiting on:** the actual product data (the layout and columns are now in place).
 
 ---
 
 ## Quick answers
 
 - **How often is data updated?** Daily at about 6 AM (ticker every minute).
-- **Can we change a number by hand?** Not for mutual funds, ETFs or global markets, which are calculated. SIF, Gift City and PMS are fully manual.
+- **Can we change a number by hand?** Not for mutual funds, ETFs or global markets, which are calculated. SIF, AIF, Gift City and PMS are fully manual.
 - **What if a data source is down?** The page still lists funds from AMFI; the affected columns show "—". Global Markets keeps showing the last saved report.

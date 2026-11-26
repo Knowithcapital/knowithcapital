@@ -34,8 +34,8 @@ Source: Gemini notes and the full transcript of the 30 Oct 2026 call (Abhinav Me
 
 ### Gift City, SIF and PMS
 
-- [ ] **Get columns and a sample sheet** for Gift City, SIF and PMS (Abhinav promised to post on the WhatsApp group). — Abhinav
-- [ ] **Load and shape the Gift City, SIF and PMS lists** once the sample arrives (Admin → Products already accepts Excel/CSV). — Us
+- [x] **Columns and a sample** for Gift City, SIF, AIF and PMS: received (the PMS listing screenshot). Cards now follow that layout. — Abhinav
+- [ ] **Load the Gift City, SIF, AIF and PMS lists** (Admin → Products accepts Excel/CSV in the new columns; AIF tab added). — Abhinav sends data, Us load
 - [ ] **Decide whether those pages should require login first**, as on the reference site Abhinav showed. — Us / Abhinav
 
 ### Login page

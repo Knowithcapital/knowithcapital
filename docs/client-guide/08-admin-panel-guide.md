@@ -47,9 +47,9 @@ The "Investors are asking" box on the home page.
 - Changes show on the website within about a minute.
 
 ### Products
-The SIF, Gift City and PMS tables on the Indian Market page.
-- Pick the product type (SIF, Gift City, PMS).
-- **Add product** by hand, or **upload an Excel/CSV** (use **Download template** for the columns). Only the **Name** is required.
+The SIF, AIF, Gift City and PMS cards on the Indian Market page.
+- Pick the product type (SIF, AIF, Gift City, PMS).
+- **Add product** by hand, or **upload an Excel/CSV** (use **Download template** for the columns: manager, logo, category, strategy, benchmark, inception date, AUM, category rank, returns from 1M to Since Inception, and more). Only the **Name** is required. A logo can be uploaded on the add/edit form.
 - Choose **Add to the list** or **Replace the whole list** when uploading.
 - **Hide** a row to take it off the website without deleting it.
 

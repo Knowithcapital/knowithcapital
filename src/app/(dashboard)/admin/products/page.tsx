@@ -1,12 +1,20 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle2, Download, Eye, EyeOff, Pencil, Plus, Trash2, Upload, X, Package } from 'lucide-react';
-import { PRODUCT_CATEGORIES, PRODUCT_FIELDS, type Product, type ProductCategory, type ProductInput } from '@/lib/products';
+import { uploadFile } from '@/lib/uploadClient';
+import {
+  PRODUCT_CATEGORIES, PRODUCT_FIELDS, productFieldForHeader, RETURN_PERIODS,
+  type Product, type ProductCategory, type ProductFieldKey, type ProductInput,
+} from '@/lib/products';
 
 type Row = Product & { isActive: boolean };
 
 const inputClass = 'w-full bg-[#0A0A0F] border border-[#2E2E3E] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500';
+
+const DATE_FIELDS = new Set<ProductFieldKey>(['inceptionDate', 'returnsAsOn']);
+const NUMBER_FIELDS = new Set<ProductFieldKey>(['aumCr', 'rank3y', 'rankOf', ...RETURN_PERIODS.map(r => r.key)]);
 
 // ── Spreadsheet import ──────────────────────────────────────────
 
@@ -25,31 +33,11 @@ function splitCsv(line: string): string[] {
   return out.map(s => s.trim());
 }
 
-/** Maps a spreadsheet heading to one of our fields; tolerant of the wording people use. */
-function headerToField(raw: string): keyof ProductInput | null {
-  const h = raw.toLowerCase().replace(/[^a-z0-9% ]/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!h) return null;
-  if (/\b(1|one) ?y(ea)?r?\b|\b1 year\b/.test(h)) return 'return1y';
-  if (/\b(3|three) ?y(ea)?r?\b|\b3 year\b/.test(h)) return 'return3y';
-  if (/\b(5|five) ?y(ea)?r?\b|\b5 year\b/.test(h)) return 'return5y';
-  if (/^(name|product|scheme|fund|strategy name|product name|scheme name|fund name)$/.test(h)) return 'name';
-  if (/provider|amc|manager|house|company|issuer/.test(h)) return 'provider';
-  if (/strateg|categor|type|style/.test(h)) return 'strategy';
-  if (/min/.test(h)) return 'minInvestment';
-  if (/aum|asset/.test(h)) return 'aum';
-  if (/benchmark|index/.test(h)) return 'benchmark';
-  if (/fee|expense|charge|cost/.test(h)) return 'fees';
-  if (/note|remark|comment|description|about/.test(h)) return 'notes';
-  if (/link|url|website|web/.test(h)) return 'url';
-  if (/name/.test(h)) return 'name';
-  return null;
-}
-
 function tableToRows(table: string[][]): ProductInput[] {
   if (table.length < 2) return [];
-  const fields = table[0].map(headerToField);
   const claimed = new Set<string>();
-  const columns = fields.map(f => {
+  const columns = table[0].map(h => {
+    const f = productFieldForHeader(h);
     if (!f || claimed.has(f)) return null; // first matching column wins
     claimed.add(f);
     return f;
@@ -68,7 +56,7 @@ async function parseFile(file: File): Promise<ProductInput[]> {
   if (/\.xlsx$/i.test(file.name)) {
     const { readSheet } = await import('read-excel-file/browser');
     const table = await readSheet(file); // first sheet
-    return tableToRows(table.map(r => r.map(c => (c == null ? '' : String(c)))));
+    return tableToRows(table.map(r => r.map(c => (c == null ? '' : c instanceof Date ? c.toISOString().slice(0, 10) : String(c)))));
   }
   const text = await file.text();
   return tableToRows(text.split(/\r?\n/).filter(l => l.trim()).map(splitCsv));
@@ -76,7 +64,11 @@ async function parseFile(file: File): Promise<ProductInput[]> {
 
 function downloadTemplate(category: ProductCategory) {
   const headers = PRODUCT_FIELDS.map(f => f.header).join(',');
-  const example = ['Example Strategy Fund', 'Example AMC', 'Equity Long-Short', '"₹10 lakh"', '12.5', '', '', '"₹1,250 Cr"', 'Nifty 500 TRI', '"1.5% p.a."', 'Short note shown in the table', 'https://example.com'].join(',');
+  const example = [
+    'Core Fund', 'Example Asset Pvt Ltd', 'https://example.com/logo.png', 'Multi Cap & Flexi Cap', 'Equity', 'BSE 500 TRI',
+    '2018-10-01', '10673.62', '1', '383', '-4.36', '0.97', '13.71', '11.20', '8.57', '29.83', '22.89', 'NA', '27.26',
+    '2026-10-31', '"₹50 lakh"', '"2% + 20% over 12%"', 'Short note shown on the card', 'https://example.com',
+  ].join(',');
   const blob = new Blob([`﻿${headers}\n${example}\n`], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -89,8 +81,13 @@ function downloadTemplate(category: ProductCategory) {
 
 const EMPTY: Record<string, string> = Object.fromEntries(PRODUCT_FIELDS.map(f => [f.key, '']));
 
+const fieldLabel = (key: ProductFieldKey) => {
+  const period = RETURN_PERIODS.find(r => r.key === key);
+  return period ? `${period.label} return (%)` : PRODUCT_FIELDS.find(f => f.key === key)!.header;
+};
+
 export default function ProductsAdminPage() {
-  const [category, setCategory] = useState<ProductCategory>('SIF');
+  const [category, setCategory] = useState<ProductCategory>('PMS');
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -99,6 +96,7 @@ export default function ProductsAdminPage() {
   const [form, setForm] = useState<Record<string, string>>(EMPTY);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [importMode, setImportMode] = useState<'append' | 'replace'>('append');
+  const [logoBusy, setLogoBusy] = useState(false);
 
   const meta = PRODUCT_CATEGORIES.find(c => c.id === category)!;
 
@@ -137,7 +135,7 @@ export default function ProductsAdminPage() {
       const res = await fetch(url, { ...init, headers: { 'Content-Type': 'application/json' } });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || 'Something went wrong');
-      if (success) setMessage({ ok: true, text: typeof success === 'string' ? success.replace('{added}', String(json.added ?? '')).replace('{skipped}', String(json.skipped ?? 0)) : '' });
+      if (success) setMessage({ ok: true, text: success.replace('{added}', String(json.added ?? '')).replace('{skipped}', String(json.skipped ?? 0)) });
       await load(category);
       return true;
     } catch (e) {
@@ -155,7 +153,7 @@ export default function ProductsAdminPage() {
     setEditingId(r.id);
     setForm(Object.fromEntries(PRODUCT_FIELDS.map(f => {
       const v = (r as unknown as Record<string, unknown>)[f.key];
-      return [f.key, v === null || v === undefined ? '' : String(v)];
+      return [f.key, v === null || v === undefined ? '' : DATE_FIELDS.has(f.key) ? String(v).slice(0, 10) : String(v)];
     })));
     setMessage(null);
   };
@@ -175,9 +173,22 @@ export default function ProductsAdminPage() {
       if (parsed.length === 0) throw new Error('No rows with a Name column were found. Use “Download template” for the expected columns.');
       if (importMode === 'replace' && !window.confirm(`Replace all ${rows.length} existing ${meta.label} rows with these ${parsed.length}?`)) return;
       await call('/api/v1/admin/products', { method: 'POST', body: JSON.stringify({ category, rows: parsed, mode: importMode }) },
-        importMode === 'replace' ? `List replaced — {added} products imported.` : `{added} products imported ({skipped} skipped).`);
+        importMode === 'replace' ? 'List replaced — {added} products imported.' : '{added} products imported ({skipped} skipped).');
     } catch (e) {
       setMessage({ ok: false, text: (e as Error).message });
+    }
+  };
+
+  const uploadLogo = async (file: File | undefined) => {
+    if (!file) return;
+    setLogoBusy(true);
+    try {
+      const url = await uploadFile(file, 'logos');
+      setForm(f => ({ ...f, logoUrl: url }));
+    } catch (e) {
+      setMessage({ ok: false, text: `Logo upload failed: ${(e as Error).message}` });
+    } finally {
+      setLogoBusy(false);
     }
   };
 
@@ -189,24 +200,40 @@ export default function ProductsAdminPage() {
 
   const live = useMemo(() => rows.filter(r => r.isActive).length, [rows]);
 
+  const inputFor = (key: ProductFieldKey) => {
+    if (key === 'notes') return <textarea rows={2} maxLength={1000} value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })} className={inputClass} />;
+    if (key === 'logoUrl') {
+      return (
+        <div className="flex items-center gap-2">
+          {form.logoUrl && <img src={form.logoUrl} alt="" className="h-9 w-14 object-contain rounded bg-white p-0.5" />}
+          <input value={form.logoUrl} onChange={e => setForm({ ...form, logoUrl: e.target.value })} className={inputClass} placeholder="https://… or upload" />
+          <label className="shrink-0 px-3 py-2 rounded-lg text-xs bg-[#1E1E2E] border border-[#2E2E3E] cursor-pointer hover:border-blue-500">
+            {logoBusy ? '…' : 'Upload'}
+            <input type="file" accept="image/*" className="hidden" disabled={logoBusy} onChange={e => { uploadLogo(e.target.files?.[0]); e.target.value = ''; }} />
+          </label>
+        </div>
+      );
+    }
+    return (
+      <input
+        required={key === 'name'}
+        type={DATE_FIELDS.has(key) ? 'date' : 'text'}
+        inputMode={NUMBER_FIELDS.has(key) ? 'decimal' : undefined}
+        value={form[key]}
+        onChange={e => setForm({ ...form, [key]: e.target.value })}
+        className={inputClass}
+        placeholder={NUMBER_FIELDS.has(key) ? 'number, or blank for NA' : ''}
+      />
+    );
+  };
+
   const formEl = (
-    <form onSubmit={save} className="p-5 rounded-2xl border border-blue-500/40 bg-[#0A0A0F] flex flex-col gap-3">
+    <form onSubmit={save} className="p-5 rounded-2xl border border-blue-500/40 bg-[#0A0A0F] flex flex-col gap-4">
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {PRODUCT_FIELDS.map(f => (
-          <div key={f.key} className={f.key === 'notes' ? 'sm:col-span-2 lg:col-span-3' : ''}>
-            <label className="text-xs text-gray-400 mb-1 block">{f.header}{'required' in f && f.required ? ' *' : ''}</label>
-            {f.key === 'notes' ? (
-              <textarea rows={2} maxLength={1000} value={form[f.key]} onChange={e => setForm({ ...form, [f.key]: e.target.value })} className={inputClass} />
-            ) : (
-              <input
-                required={'required' in f && f.required}
-                value={form[f.key]}
-                onChange={e => setForm({ ...form, [f.key]: e.target.value })}
-                className={inputClass}
-                inputMode={f.key.startsWith('return') ? 'decimal' : undefined}
-                placeholder={f.key.startsWith('return') ? 'e.g. 12.5' : f.key === 'url' ? 'https://…' : ''}
-              />
-            )}
+          <div key={f.key} className={f.key === 'notes' || f.key === 'logoUrl' ? 'sm:col-span-2 lg:col-span-3' : ''}>
+            <label className="text-xs text-gray-400 mb-1 block">{fieldLabel(f.key)}{f.key === 'name' ? ' *' : ''}</label>
+            {inputFor(f.key)}
           </div>
         ))}
       </div>
@@ -226,7 +253,8 @@ export default function ProductsAdminPage() {
           <div>
             <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-indigo-500">Products</h1>
             <p className="text-gray-400 mt-2 text-sm max-w-2xl">
-              Curated lists for the Indian Market page (Markets → Indian Market → SIF / Gift City / PMS). There is no free data feed for these, so add them here or upload an Excel/CSV sheet.
+              Curated lists for the Indian Market page (Markets → Indian Market → SIF / AIF / Gift City / PMS). Each product shows its manager, category,
+              inception, AUM, benchmark and returns from 1 month to since inception. There is no free data feed for these, so add them here or upload an Excel/CSV sheet.
             </p>
           </div>
           <div className="px-4 py-2 rounded-xl bg-[#151515] border border-[#2E2E3E] text-sm">
@@ -250,7 +278,7 @@ export default function ProductsAdminPage() {
               <Upload className="w-8 h-8 text-gray-500 shrink-0" />
               <div>
                 <div className="text-sm font-semibold">Upload Excel or CSV for {meta.label}</div>
-                <div className="text-xs text-gray-500 mt-1">First row = headings. Only <b>Name</b> is required; other columns are optional.</div>
+                <div className="text-xs text-gray-500 mt-1">First row = headings. Only <b>Name</b> is required. Headings like 1M, 3Y, AUM (Cr), Since Inception and Category Rank (3Y) are recognised. “NA” is read as blank.</div>
               </div>
               <input type="file" accept=".xlsx,.csv" className="hidden" disabled={busy}
                 onChange={e => { importFile(e.target.files?.[0]); e.target.value = ''; }} />
@@ -297,16 +325,17 @@ export default function ProductsAdminPage() {
               {rows.map(r => (
                 editingId === r.id ? <div key={r.id}>{formEl}</div> : (
                   <div key={r.id} className={`flex gap-3 p-4 rounded-xl border border-[#2E2E3E] bg-[#0A0A0F] ${r.isActive ? '' : 'opacity-60'}`}>
+                    {r.logoUrl && <img src={r.logoUrl} alt="" className="h-10 w-16 object-contain rounded bg-white p-0.5 shrink-0" />}
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-semibold text-white">{r.name}{r.provider ? <span className="text-gray-500 font-normal"> · {r.provider}</span> : null}</div>
+                      <div className="text-sm font-semibold text-white">{r.provider ? `${r.provider} — ` : ''}{r.name}</div>
                       <div className="text-xs text-gray-400 mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                        {r.subCategory && <span>{r.subCategory}</span>}
                         {r.strategy && <span>{r.strategy}</span>}
-                        {r.minInvestment && <span>Min {r.minInvestment}</span>}
+                        {r.rank3y !== null && r.rankOf !== null && <span>Rank (3Y) {r.rank3y} of {r.rankOf}</span>}
+                        {r.aumCr !== null && <span>AUM ₹{r.aumCr.toLocaleString('en-IN')} Cr</span>}
                         {r.return1y !== null && <span>1Y {r.return1y}%</span>}
                         {r.return3y !== null && <span>3Y {r.return3y}%</span>}
-                        {r.return5y !== null && <span>5Y {r.return5y}%</span>}
-                        {r.aum && <span>AUM {r.aum}</span>}
-                        {r.fees && <span>Fees {r.fees}</span>}
+                        {r.returnSinceInception !== null && <span>Since inception {r.returnSinceInception}%</span>}
                       </div>
                       {!r.isActive && <span className="inline-block mt-2 text-xs px-2 py-0.5 rounded-full bg-gray-500/15 text-gray-400 border border-gray-500/30">Hidden from the site</span>}
                     </div>
