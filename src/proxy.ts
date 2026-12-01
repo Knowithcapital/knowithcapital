@@ -27,7 +27,7 @@ function isAdminApi(req: NextRequest): boolean {
   }
   if (under(pathname, '/api/v1/market-data')) {
     // GET /generate is the Vercel cron (CRON_SECRET-protected in the handler)
-    if (pathname === '/api/v1/market-data/generate') return method !== 'GET';
+    if (pathname === '/api/v1/market-data/generate' || pathname === '/api/v1/market-data/india/warm') return method !== 'GET';
     // Public: the live report and Indian fund data. Everything else (report by id, delete) is admin.
     if (pathname === '/api/v1/market-data' || pathname === '/api/v1/market-data/india') return method !== 'GET';
     return true;

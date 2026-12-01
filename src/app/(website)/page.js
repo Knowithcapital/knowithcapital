@@ -10,6 +10,7 @@ import TestimonialCarousel from '@/components/TestimonialCarousel';
 import HeroFaq from '@/components/HeroFaq';
 import ContactForm from '@/components/ContactForm';
 import LatestInsights from '@/components/LatestInsights';
+import { ARN } from '@/lib/site';
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 40 },
@@ -101,7 +102,7 @@ export default function Home() {
 
       {/* 2. Trust Bar */}
       <section className={styles.trustBar}>
-        <span>AMFI Registered (Fake ARN-123456)</span>
+        <span>AMFI Registered (ARN-{ARN})</span>
         <span>SEBI Reg. Placeholder</span>
         <span>BSE Star MF Partner</span>
         <span>ISO 9001:2015</span>

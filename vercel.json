@@ -3,6 +3,10 @@
     {
       "path": "/api/v1/market-data/generate",
       "schedule": "30 0 * * *"
+    },
+    {
+      "path": "/api/v1/market-data/india/warm",
+      "schedule": "40 0 * * *"
     }
   ]
 }

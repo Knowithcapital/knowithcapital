@@ -3,6 +3,7 @@
 import styles from './Footer.module.css';
 import Link from 'next/link';
 import Image from 'next/image';
+import { ARN } from '@/lib/site';
 
 export default function Footer() {
   return (
@@ -44,16 +45,17 @@ export default function Footer() {
           <div className={styles.linkGroup}>
             <h4>Legal</h4>
             <ul>
-              <li><Link href="#">Privacy Policy</Link></li>
-              <li><Link href="#">Terms of Service</Link></li>
-              <li><Link href="#">Disclosures</Link></li>
+              <li><Link href="/privacy">Privacy Policy</Link></li>
+              <li><Link href="/terms">Terms of Service</Link></li>
+              <li><Link href="/disclosures">Disclosures</Link></li>
+              <li><Link href="/forms">Forms</Link></li>
             </ul>
           </div>
         </div>
 
         <div className={styles.disclaimer}>
           <p>
-            Regulatory Disclaimer: Knowith Capital is a registered Mutual Fund Distributor (Fake ARN-123456). Mutual Fund investments are subject to market risks, read all scheme related documents carefully. Past performance is not an indicator of future returns. The information provided on this website is for educational purposes only and should not be construed as financial advice. All AUM figures and testimonials are placeholder data for demonstration purposes until updated with real firm metrics.
+            Regulatory Disclaimer: Knowith Capital is a registered Mutual Fund Distributor (ARN-{ARN}). Mutual Fund investments are subject to market risks, read all scheme related documents carefully. Past performance is not an indicator of future returns. The information provided on this website is for educational purposes only and should not be construed as financial advice. All AUM figures and testimonials are placeholder data for demonstration purposes until updated with real firm metrics.
           </p>
         </div>
 

@@ -456,7 +456,6 @@ function renderAll(){ renderResults(); renderDeals(); renderMonthly(); renderNew
   $("#sub").innerHTML = "";
   $("#sub").append(`${m.season} · filing deadline ${fmtDate(m.deadline)} · `);
   const b=el("b",null,"Updated "+up.toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"})+" IST"); $("#sub").append(b);
-  $("#sub").append(" · refreshes 6 AM, 11 AM, 2 PM IST");
   $("#n-results").textContent=CUR.length; $("#n-deals").textContent=DATA.deals.length;
   $("#n-monthly").textContent=DATA.monthly.length; $("#n-news").textContent=DATA.events.length+DATA.xposts.length;
   const secs=[...new Set(CUR.map(r=>r.sector))].sort();

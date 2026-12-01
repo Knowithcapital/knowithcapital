@@ -23,16 +23,18 @@ import {
 //   • PRIVATE — client portfolio reports. Never public: they are only handed out
 //     through short-lived signed links after the app has checked who is asking.
 //
-// Backends, in order of preference:
-//   0. Cloudinary — set CLOUDINARY_URL=cloudinary://<api_key>:<api_secret>@<cloud_name>
-//        Public files use delivery type "upload"; private files use "authenticated" (no public
-//        address; read only through signed requests made by this server). The free plan caps
-//        each file at 10 MB.
-//   1. Cloudflare R2 (S3-compatible)  — set the R2_* variables below.
+// Backends, in order of preference (chosen separately for public and private files):
+//   1. Cloudflare R2 (S3-compatible)  — set the R2_* variables below. This is the production choice:
 //        R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY
 //        R2_PUBLIC_BUCKET + R2_PUBLIC_URL   → public files (R2_PUBLIC_URL is the bucket's public
 //                                              address, e.g. https://files.knowithcapital.com)
 //        R2_PRIVATE_BUCKET                  → private files (no public access on this bucket)
+//      Only the kind that is configured moves: with just R2_PRIVATE_BUCKET set, client reports go
+//      to R2 and public files stay where they are.
+//   0. Cloudinary — set CLOUDINARY_URL=cloudinary://<api_key>:<api_secret>@<cloud_name>
+//        Used when R2 is not configured for that kind of file. Public files use delivery type
+//        "upload"; private files use "authenticated". The free plan caps each file at 10 MB.
+//        Files already saved on Cloudinary stay readable and deletable while it stays configured.
 //   2. Vercel Blob (public files only, legacy) — BLOB_READ_WRITE_TOKEN
 //   3. Local disk, development only: public/uploads (public) and private-uploads (private)
 //
@@ -74,8 +76,8 @@ export function safeFileName(name: string): string {
 
 /** Which backend public uploads use right now. */
 export function publicStorageMode(): 'cloudinary' | 'r2' | 'blob' | 'local' {
-  if (cloudinaryEnabled()) return 'cloudinary';
   if (r2PublicEnabled()) return 'r2';
+  if (cloudinaryEnabled()) return 'cloudinary';
   if (blobEnabled()) return 'blob';
   return 'local';
 }
@@ -92,6 +94,11 @@ function publicKey(pathname: string): string {
 export async function saveFile(pathname: string, data: Buffer | ArrayBuffer, contentType: string): Promise<string> {
   const body = Buffer.isBuffer(data) ? data : Buffer.from(data);
 
+  if (r2PublicEnabled()) {
+    const key = publicKey(pathname);
+    await client().send(new PutObjectCommand({ Bucket: env('R2_PUBLIC_BUCKET'), Key: key, Body: body, ContentType: contentType }));
+    return `${publicBase()}/${key}`;
+  }
   if (cloudinaryEnabled()) {
     const resource = resourceFor(contentType);
     const key = publicKey(pathname);
@@ -99,11 +106,6 @@ export async function saveFile(pathname: string, data: Buffer | ArrayBuffer, con
     const publicId = resource === 'image' ? key.replace(/\.[A-Za-z0-9]+$/, '') : key;
     const out = await cloudinaryUpload(body, { resource, type: 'upload', publicId, mime: contentType, fileName: path.basename(key) });
     return out.secureUrl;
-  }
-  if (r2PublicEnabled()) {
-    const key = publicKey(pathname);
-    await client().send(new PutObjectCommand({ Bucket: env('R2_PUBLIC_BUCKET'), Key: key, Body: body, ContentType: contentType }));
-    return `${publicBase()}/${key}`;
   }
   if (blobEnabled()) {
     const blob = await put(pathname, body, { access: 'public', contentType, addRandomSuffix: true });
@@ -126,17 +128,17 @@ export type PublicUpload =
 
 export async function createPublicUpload(folder: string, fileName: string, contentType: string): Promise<PublicUpload> {
   const key = publicKey(`${folder}/${safeFileName(fileName)}`);
-  if (cloudinaryEnabled()) {
-    const resource = resourceFor(contentType);
-    const publicId = resource === 'image' ? key.replace(/\.[A-Za-z0-9]+$/, '') : key;
-    return { mode: 'cloudinary', ...signedUpload(resource, 'upload', publicId) };
+  if (r2PublicEnabled()) {
+    const uploadUrl = await getSignedUrl(
+      client(),
+      new PutObjectCommand({ Bucket: env('R2_PUBLIC_BUCKET'), Key: key, ContentType: contentType }),
+      { expiresIn: 600 },
+    );
+    return { mode: 'r2', uploadUrl, publicUrl: `${publicBase()}/${key}` };
   }
-  const uploadUrl = await getSignedUrl(
-    client(),
-    new PutObjectCommand({ Bucket: env('R2_PUBLIC_BUCKET'), Key: key, ContentType: contentType }),
-    { expiresIn: 600 },
-  );
-  return { mode: 'r2', uploadUrl, publicUrl: `${publicBase()}/${key}` };
+  const resource = resourceFor(contentType);
+  const publicId = resource === 'image' ? key.replace(/\.[A-Za-z0-9]+$/, '') : key;
+  return { mode: 'cloudinary', ...signedUpload(resource, 'upload', publicId) };
 }
 
 /** True only for files held in our own storage (guards server-side fetches). */
@@ -192,8 +194,8 @@ export async function deleteFiles(urls: (string | null | undefined)[]): Promise<
 
 /** Which backend private files use right now. "none" means the host has no private storage configured. */
 export function privateStorageMode(): 'cloudinary' | 'r2' | 'local' | 'none' {
-  if (cloudinaryEnabled()) return 'cloudinary';
   if (r2PrivateEnabled()) return 'r2';
+  if (cloudinaryEnabled()) return 'cloudinary';
   return isProdHost() ? 'none' : 'local';
 }
 
@@ -215,7 +217,7 @@ export type PrivateUpload =
 
 /** What the browser needs to send a PDF straight to private storage (keeps big files off the app server). */
 export async function createPrivateUpload(key: string): Promise<PrivateUpload> {
-  if (privateStorageMode() === 'cloudinary') {
+  if (privateStorageMode() !== 'r2') {
     return { mode: 'cloudinary', ...signedUpload('raw', 'authenticated', key) };
   }
   const uploadUrl = await getSignedUrl(

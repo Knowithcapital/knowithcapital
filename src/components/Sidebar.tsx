@@ -25,6 +25,8 @@ import {
   Package,
   Briefcase,
   FileBarChart,
+  FileText,
+  Scale,
   Menu,
   X,
   ArrowLeft
@@ -57,6 +59,8 @@ const adminItems = [
   { name: 'Results Tracker', href: '/admin/results-tracker', icon: TrendingUp },
   { name: 'FAQs', href: '/admin/faqs', icon: HelpCircle },
   { name: 'Products', href: '/admin/products', icon: Package },
+  { name: 'Forms', href: '/admin/forms', icon: FileText },
+  { name: 'Legal Pages', href: '/admin/legal', icon: Scale },
   { name: 'Client Access', href: '/admin/clients', icon: UserCheck },
   { name: 'Portfolio Reports', href: '/admin/portfolio-reports', icon: FileBarChart },
   { name: 'Games config', href: '/admin/games', icon: PlayCircle },

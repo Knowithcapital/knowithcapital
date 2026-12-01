@@ -1,5 +1,7 @@
 # File storage setup — Cloudinary
 
+> **Update (December 2026):** the client chose **Cloudflare R2** for production because reports are larger than Cloudinary's 10 MB free-plan limit. See [storage-setup-r2.md](storage-setup-r2.md). The website uses R2 for whichever kind of file (public or private) has its `R2_*` variables set, and Cloudinary for the rest. Keep `CLOUDINARY_URL` set while any public files still live there.
+
 The website keeps uploaded files in **Cloudinary**. One account holds two kinds of file:
 
 | Kind | Holds | How it is stored |

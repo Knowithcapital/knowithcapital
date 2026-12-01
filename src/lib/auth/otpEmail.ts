@@ -1,4 +1,5 @@
 import { Resend } from 'resend';
+import { SITE_URL } from '@/lib/site';
 
 /**
  * Sends a sign-in code. Uses Resend with OTP_FROM_EMAIL
@@ -20,8 +21,7 @@ export async function sendOtpEmail(to: string, code: string, name?: string | nul
   const greeting = name ? `Hello ${name.split(' ')[0]},` : 'Hello,';
   const html = `
   <div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;padding:32px 24px;color:#0B2E33;background:#F6F3EC">
-    <div style="font-family:Georgia,serif;font-size:22px;margin-bottom:4px">Knowith</div>
-    <div style="font-size:10px;letter-spacing:3px;color:#6B7876;margin-bottom:28px">CAPITAL · UDAIPUR</div>
+    <img src="${SITE_URL}/images/brand/logo-horizontal-light.png" alt="Knowith Capital" width="200" style="display:block;width:200px;max-width:100%;height:auto;margin:0 0 28px" />
     <p style="margin:0 0 16px">${greeting}</p>
     <p style="margin:0 0 20px">Use this code to sign in to Knowith Capital. It expires in 10 minutes.</p>
     <div style="font-size:32px;letter-spacing:10px;font-weight:bold;background:#fff;border:1px solid #e3ddd0;padding:16px;text-align:center;margin-bottom:20px">${code}</div>

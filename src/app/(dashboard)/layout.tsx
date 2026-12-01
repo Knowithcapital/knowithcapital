@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Fraunces, Manrope, IBM_Plex_Mono } from "next/font/google";
 import Sidebar from "@/components/Sidebar";
 import AuthGuard from "@/components/AuthGuard";
@@ -7,6 +8,9 @@ import "./dashboard.css";
 const fraunces = Fraunces({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: '--font-display' });
 const manrope = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: '--font-body' });
 const ibmMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: '--font-brand-mono' });
+
+// Staff and member tools are not for search engines
+export const metadata: Metadata = { title: "Knowith Capital", robots: { index: false, follow: false } };
 
 export default function DashboardLayout({
   children,

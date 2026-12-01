@@ -35,8 +35,7 @@ Covers: **Home**, **Approach** (`/approach`), **Services** (`/services`), **Abou
 
 ### Things still showing placeholder text (please give us the real details)
 - Assets under management ("₹250Cr+ … Placeholder"), years of experience, families served.
-- Trust bar: "AMFI Registered (Fake ARN-123456)", "SEBI Reg. Placeholder", "BSE Star MF Partner", "ISO 9001:2015". Please confirm which are true and send the real ARN.
-- The footer disclaimer also shows the placeholder ARN.
+- Trust bar: "SEBI Reg. Placeholder", "BSE Star MF Partner", "ISO 9001:2015". Please confirm which are true; we will remove any that are not. The AMFI line and the footer disclaimer now show **ARN-46498** (taken from your results tracker and market-cycle pages). Please confirm it is the number to display; it is set in one place, so changing it is a one-line edit.
 - Phone number (+91 98765 43210), email (info@knowithcapital.demo) and the WhatsApp button number. All three look fake.
 - Testimonials are generic. Please confirm they are real, with permission to publish, or tell us to remove them.
 
@@ -49,9 +48,10 @@ Covers: **Home**, **Approach** (`/approach`), **Services** (`/services`), **Abou
 
 ## The footer
 
-- **Shows:** logo, a short description, links (Services, Company, Legal), the regulatory disclaimer and copyright.
-- **Where it comes from:** typed into the code **[developer]**.
-- **Pending:** the Terms, Privacy and Disclaimer pages need your final legal text (see "Legal text" below), and the planned Forms section needs your forms.
+- **Shows:** logo, a short description, links (Services, Company, Legal, Forms), the regulatory disclaimer and copyright.
+- **Where it comes from:** typed into the code **[developer]**; the ARN is set in one place.
+- **Legal pages:** Privacy Policy, Terms of Service and Disclosures each have their own page. **You write the text yourself** in Admin → Legal Pages (until then visitors see "This page is being finalised").
+- **Forms:** the footer links to a Forms page (KYC, transfer, transmission and transaction forms). **You upload the forms** in Admin → Forms and can replace or hide them at any time.
 
 ### Legal text
 You sent three documents (Terms of service, Privacy policy, Disclaimer). They are written for **FundzBazar / Prudent Corporate Advisory Services**, mention Prudent's ARN and describe collecting PAN, date of birth and bank details, which this website does not do. We will not publish them unchanged. We need either Knowith-specific versions or a clear statement that they apply to the FundzBazar platform, plus a short notice for this website.

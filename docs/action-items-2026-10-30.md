@@ -30,13 +30,13 @@ Source: Gemini notes and the full transcript of the 30 Oct 2026 call (Abhinav Me
 - [x] **Add overseas funds** (international fund-of-funds) as a category; Abhinav expects the existing data source to cover them. — Us **Done:** "Overseas Funds" category, 48 funds (code done, needs deploy).
 - [x] **Send Abhinav our current formulas** (returns, SIP, volatility, drawdown, Sharpe) so he can validate them. — Us **Written** in [fund-metrics-formulas.md](fund-metrics-formulas.md); still to be sent to him.
 - [ ] **Fine-tune the performance data** so every fund has complete data, once Abhinav's formula arrives. — Us
-- [ ] **Show-all-rows question:** Abhinav said showing every row is "too much" and should wait for phase two. We already show the whole category. Confirm what he wants to keep before changing anything. — Us / Abhinav (see section 4)
+- [x] **Show-all-rows question:** decided 2 Dec 2026 — there is no phase two; everything ships in phase one, so the full category list stays.
 
 ### Gift City, SIF and PMS
 
 - [x] **Columns and a sample** for Gift City, SIF, AIF and PMS: received (the PMS listing screenshot). Cards now follow that layout. — Abhinav
 - [ ] **Load the Gift City, SIF, AIF and PMS lists** (Admin → Products accepts Excel/CSV in the new columns; AIF tab added). — Abhinav sends data, Us load
-- [ ] **Decide whether those pages should require login first**, as on the reference site Abhinav showed. — Us / Abhinav
+- [x] **Login before product pages:** decided 2 Dec 2026 — **no**; the Indian Market page stays open to everyone.
 
 ### Login page
 
@@ -59,9 +59,9 @@ Abhinav's analytics reports are now delivered as **PDFs** (sample: the 91-page, 
 - [x] **Cloudinary connected locally** (`CLOUDINARY_URL` in `.env.local`) and tested end to end: private upload, signed read, anonymous access blocked (401), delete, and public image/PDF upload. — Us
 - [ ] **Add `CLOUDINARY_URL` to Vercel (Production) and redeploy.** Until then uploads are switched off on the live site. Steps in [storage-setup-cloudinary.md](storage-setup-cloudinary.md). — Us
 - [ ] **Rotate the Cloudinary API secret**, since it was shared in a chat (Settings → API Keys). — Us
-- [ ] **Decide how to handle reports over 10 MB** (the sample is 15 MB): compress the PDF, upgrade the Cloudinary plan, or use Cloudflare R2 for the private reports ([storage-setup-r2.md](storage-setup-r2.md), already supported). — Abhinav / Us
+- [x] **Reports over 10 MB:** decided 2 Dec 2026 — **use Cloudflare R2** for the private reports. The website now prefers R2 whenever the `R2_*` variables are set ([storage-setup-r2.md](storage-setup-r2.md)). Still to do: create the buckets and set the variables (see the launch checklist).
 - [ ] **Test the full flow after Cloudinary is connected on Vercel** with the sample PDF and a real client email: upload, sign in, view, download, then upload a second PDF and confirm the first disappears from Cloudinary. — Us
-- [ ] **Decide the monthly routine:** who uploads, and by which day each month. Optionally email clients when a new report is uploaded. — Abhinav / Us
+- [x] **Who uploads the monthly reports:** decided 2 Dec 2026 — **the admin** (Abhinav's admin login). Still open: the day each month, and whether clients get an email when a report arrives.
 - [x] ~~Admin upload of HTML reports with an on-page viewer~~ — replaced by the PDF flow above (the earlier HTML version was removed before it was used).
 - [ ] **Universal report layout:** no longer needed if reports are always the PDF Abhinav exports. Confirm with him whether the interactive-HTML idea is dropped or comes back later. — Abhinav
 - [ ] **Merge the interactive HTML chart into the final report:** parked until Abhinav confirms whether the PDF replaces it. — Us
@@ -113,7 +113,7 @@ Abhinav's analytics reports are now delivered as **PDFs** (sample: the 91-page, 
 ### Launch
 
 - [ ] **Plan versioned releases** for the 1 January target: basic features first, time-consuming items later. — Us
-- [ ] **Agree the phase-one and phase-two split** with Abhinav (for example, rolling returns and full lists in phase two). — Us / Abhinav
+- [x] **Phase split:** decided 2 Dec 2026 — **no phases; everything is in phase one** for the 1 January target.
 
 ---
 
@@ -135,7 +135,7 @@ Abhinav's analytics reports are now delivered as **PDFs** (sample: the 91-page, 
 
 ## 4. Questions to confirm on Monday
 
-1. **Show all rows or not?** We already show the whole category. Does he want the full list now, or only the top funds until phase two?
+1. ~~**Show all rows or not?**~~ Answered 2 Dec 2026: no phase two, so the full list stays.
 2. **Our Story page:** yes or no? He said no team-profile page, but he also wants a photo story with fund managers.
 3. **Login-gated product pages:** should Gift City, SIF and PMS require OTP login first, like the reference site?
 4. **Legal text:** which version should we publish, and does Knowith have its own ARN (the documents show Prudent's, 9992)?
@@ -174,8 +174,8 @@ Abhinav's tracker (`template.html`, `build.py`, `library.json`, `index.html`) no
 - [x] **Check where the data was collected** (Craytheon scorecard and company filings; NSE and Screener.in for verification; Trendlyne and NSE for deals; Upstox, RushLane and others for monthly numbers; X for third-party views). Listed in [results-tracker.md](results-tracker.md). — Us
 - [x] **Load the supplied library into the database** (489 results, 120 deals, 15 monthly, 146 events, 693 X posts). Loaded into the new database. — Us
 - [ ] **Load the library into the live database** (or upload `library.json` once in Admin → Results Tracker after deploying). — Us
-- [ ] **Automatic fetching of new data** is not built: the sources are third-party sites whose terms and bot protection we must not bypass. It needs permitted access (an NSE data licence or feed, Trendlyne and X API subscriptions or another provider). Decide whether to pursue it and with which feeds. — Abhinav / Us
-- [ ] **Who prepares `new.json`, and how often** (the page promises refreshes at 6 AM, 11 AM and 2 PM IST). — Abhinav
+- [x] **Automatic fetching of new data:** decided 2 Dec 2026 — **not needed.** Results change once a quarter, and the admin updates them in Admin → Results Tracker. (Automatic collection would need permitted access to the source sites, which we do not bypass; it is not being pursued.)
+- [ ] **Who prepares `new.json` each quarter.** — Abhinav (the "refreshes at 6 AM, 11 AM and 2 PM" wording on the page is being removed, see the launch checklist)
 - [ ] **Confirm the right to republish** NSE data, Trendlyne deal data and verbatim X posts, and drop whatever he is not licensed to show. — Abhinav
 - [ ] **Compliance check** of the tracker's content (promoter and marquee-investor deals, third-party stock commentary) against SEBI's rules for who may publish research. — Abhinav
 - [ ] **Confirm ARN 46498** (taken from the tracker's disclaimer) and replace the placeholder ARN in the footer and the trust bar. — Abhinav / Us

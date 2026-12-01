@@ -140,9 +140,9 @@ Abhinav travels **11 Oct to 17/18 Oct** and will be less available, so anything 
 
 ## Logo follow-ups
 
-- [ ] Add the logo to the OTP sign-in email and the campaign email templates (needs an absolute image URL, so best done once the production domain is final).
-- [ ] The navbar uses a compact version of the logo (centre circle plus wordmark) because the full three-circle lockup is too wide for an 80px bar. The full lockup is used in the footer. Confirm this is acceptable.
-- [ ] The "UDAIPUR" tagline that used to sit under the text logo is no longer shown. Say if it should come back.
+- [x] Add the logo to the OTP sign-in email and the default campaign email templates (done 2 Dec 2026; the address comes from `NEXT_PUBLIC_SITE_URL`, default https://knowithcapital.com, so the logo shows once that domain serves the site).
+- [x] The navbar uses a compact version of the logo and the footer the full lockup: accepted by the client (2 Dec 2026).
+- [x] The "UDAIPUR" tagline no longer shown: accepted by the client (2 Dec 2026).
 
 ## Known limitations
 

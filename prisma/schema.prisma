@@ -423,3 +423,27 @@ model TrackerUpdate {
 
   @@index([createdAt])
 }
+
+// ── Downloadable forms in the footer (Admin → Forms): KYC, transfer, transmission, transaction forms ──
+model SiteForm {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  category    String   @default("Other") // KYC | Transfer | Transmission | Transaction | Other
+  fileUrl     String
+  fileName    String
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isActive, category, sortOrder])
+}
+
+// ── Legal pages (Admin → Legal Pages): privacy, terms and disclosures text, edited by the client ──
+model LegalPage {
+  slug      String   @id // privacy | terms | disclosures
+  title     String
+  body      String   @db.Text
+  updatedAt DateTime @updatedAt
+}

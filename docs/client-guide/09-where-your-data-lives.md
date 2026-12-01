@@ -15,7 +15,7 @@ This page lists **every kind of information the website keeps**, where it is kep
 |---|---|---|
 | **Approved client list:** name, email, active or suspended, last sign-in | Private website database | You (Admin → Client Access) |
 | **Sign-in codes** | Database, in scrambled form only, expiring after 10 minutes | Nobody can read a code back |
-| **Client portfolio reports** (the monthly PDF you upload) | **Private file storage (Cloudinary) with no public address.** The database holds only the file name, date and which client it belongs to | You, and only the client it belongs to. The website checks who is signed in before it hands the file over |
+| **Client portfolio reports** (the monthly PDF you upload) | **Private file storage (Cloudflare R2, private bucket) with no public address.** The database holds only the file name, date and which client it belongs to | You, and only the client it belongs to. The website checks who is signed in before it hands the file over |
 | **Research-tool conversations** (messages, details the client typed, the generated report, AI usage) | Private website database | You (Admin → Chat Logs) |
 | **Chat assistant conversations and leads** (visitors may type name, email, phone, city, investment range) | Private website database | You (Admin → Chat Logs and Leads) |
 | **Contact-form enquiries** | **Not** in the database. They are emailed through Web3Forms to the receiving mailbox | Whoever reads that mailbox |
@@ -24,7 +24,7 @@ This page lists **every kind of information the website keeps**, where it is kep
 | **Quiz progress during a visit** | The visitor's own browser, until the tab closes | The visitor only |
 | **FAQs, Products, Insights text, Global Markets report** | Website database | Public once published |
 | **Quarterly Results Tracker** (results, deals, monthly numbers, news, X posts) | Website database (one record plus an update log) | Public on the Insights page; updates by admins only |
-| **Insight PDFs, cover pictures, extracted charts** | Public file storage (Cloudinary) | Public once published (drafts are not linked) |
+| **Insight PDFs, cover pictures, extracted charts** | Public file storage (Cloudflare R2 or Cloudinary) | Public once published (drafts are not linked) |
 | **Calculator inputs and results** | Not stored anywhere | Nobody |
 | **Indian fund and ETF tables** | Not in the database; built from public sources and kept in a temporary cache for up to a day | Public |
 | **Admin passwords** | Database, in scrambled (hashed) form | Nobody can read them back |
@@ -34,7 +34,8 @@ This page lists **every kind of information the website keeps**, where it is kep
 | Service | Used for | What it receives |
 |---|---|---|
 | **Vercel** | Hosts the website and runs the daily scheduled jobs | Everything the website serves |
-| **Cloudinary** | File storage: public insight files, and private client portfolio PDFs | The uploaded files |
+| **Cloudflare R2** | File storage: private client portfolio PDFs (and public insight files and forms once the public bucket is set up) | The uploaded files |
+| **Cloudinary** | Public insight images and PDFs until they move to R2 | The uploaded files |
 | **Neon** | The private database | All stored information above |
 | **Google Gemini (AI)** | Chat assistant, research tools, PDF-to-article, Narrative Planner, estimates in Global Markets | The text a person types into those tools, and the pages of PDFs you upload for Insights. It does **not** receive the client list |
 | **Resend** | Emails: sign-in codes and campaigns | The recipient's email and the message |

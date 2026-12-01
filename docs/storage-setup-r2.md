@@ -1,6 +1,13 @@
 # File storage setup — Cloudflare R2 (alternative)
 
-> **The website now uses Cloudinary by default** (see [storage-setup-cloudinary.md](storage-setup-cloudinary.md)). Cloudinary's Free plan caps files at 10 MB. Use this R2 setup instead if you need larger portfolio PDFs: remove the `CLOUDINARY_URL` variable and set the `R2_*` variables below.
+> **Decision (December 2026): Cloudflare R2 is the production storage.** Reports are often larger than Cloudinary's 10 MB free-plan limit, so client portfolio PDFs go to R2.
+>
+> The website picks storage **separately for public and private files, and R2 wins whenever it is configured**:
+> - Set `R2_PRIVATE_BUCKET` (plus the three credentials) and **client portfolio PDFs go to R2**. This is the one that matters for size.
+> - Set `R2_PUBLIC_BUCKET` and `R2_PUBLIC_URL` as well and **insight PDFs, images and forms go to R2 too**. If you leave them out, public files keep using Cloudinary (keep `CLOUDINARY_URL` set).
+> - Files already saved on Cloudinary keep working while `CLOUDINARY_URL` stays set. A report already uploaded to Cloudinary is **not** moved when you switch the private bucket to R2: upload it again (the sample reports are the only ones today).
+>
+> See [storage-setup-cloudinary.md](storage-setup-cloudinary.md) for the Cloudinary side.
 
 The website can keep uploaded files in Cloudflare R2 (an S3-compatible bucket). It uses **two buckets**:
 
@@ -75,7 +82,7 @@ If an upload stops with "Upload to storage failed", the CORS policy on that buck
 ## How it behaves
 
 - **One report per client.** A new upload replaces the old record and the old PDF is deleted from the private bucket. Removing a client from Client Access also deletes their PDF.
-- **Size limit:** portfolio PDFs up to 60 MB; insight files up to 30 MB.
+- **Size limit:** portfolio PDFs up to 60 MB; insight and form files up to 30 MB.
 - **Private links expire after one minute.** Opening the report again fetches a fresh link.
 - **Older insight files** that were saved earlier on Vercel Blob keep working; only new uploads go to R2.
 - **If R2 is not configured:** in local development files are kept on disk (`public/uploads` and `private-uploads`, neither is committed). On the live site, uploads are switched off and the admin page says so.

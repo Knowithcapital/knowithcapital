@@ -53,6 +53,19 @@ The SIF, AIF, Gift City and PMS cards on the Indian Market page.
 - Choose **Add to the list** or **Replace the whole list** when uploading.
 - **Hide** a row to take it off the website without deleting it.
 
+### Forms
+The downloadable forms on the website's Forms page (linked from the footer).
+- **Upload form**: give it a title, choose a group (KYC, Transfer, Transmission, Transaction, Other), add an optional description and choose the PDF.
+- **Edit** to change the title or group, or to replace the file (the old file is deleted from storage).
+- **Hide** a form to take it off the site without deleting it.
+
+### Legal Pages
+The text of the Privacy Policy, Terms of Service and Disclosures pages.
+- Pick the page, paste the final wording and press **Save**. It appears on the website within a minute.
+- Formatting is plain: `# Heading`, `## Sub-heading`, `- bullet`, and a blank line between paragraphs.
+- Leave a page empty and visitors see "This page is being finalised".
+- Have your adviser or compliance officer approve the wording first.
+
 ### Client Access
 The list of people allowed to sign in to the research tools and see their portfolio.
 - Upload your investor sheet (Excel or CSV with a **Name** and an **Email** column). Emails already on the list are kept, not duplicated; if an email appears twice in the sheet only the first name is kept.

@@ -3,6 +3,8 @@
  * 10 professionally designed, email-client-compatible HTML templates
  */
 
+import { SITE_URL } from '@/lib/site';
+
 export interface DefaultTemplate {
   name: string;
   description: string;
@@ -43,6 +45,13 @@ const footer = `
   </div>
 `;
 
+// Logo strip at the top of every default template (an absolute address, since email clients cannot read relative ones)
+const logoBand = `
+  <div style="background: #0f2b4a; padding: 20px 40px; text-align: center;">
+    <img src="${SITE_URL}/images/brand/logo-horizontal-dark.png" alt="Knowith Capital" width="180" style="display: inline-block; width: 180px; max-width: 100%; height: auto;" />
+  </div>
+`;
+
 function wrap(content: string): string {
   return `<!DOCTYPE html>
 <html>
@@ -50,6 +59,7 @@ function wrap(content: string): string {
 <body>
 <div style="width: 100%; background-color: #f4f4f7; padding: 40px 0;">
 <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+${logoBand}
 ${content}
 ${footer}
 </div>

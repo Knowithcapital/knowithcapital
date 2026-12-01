@@ -53,8 +53,8 @@ The page shows "Source: NSE" only where an NSE filing confirms the figures; ever
 
 ## Questions for Abhinav
 
-1. **Who prepares `new.json` today, and how often?** The page says 6 AM, 11 AM and 2 PM, so should we expect three uploads a day, or one?
+1. **Who prepares `new.json` each quarter?** (Decided 2 Dec 2026: results change once every three months and the admin updates them in Admin → Results Tracker. The "refreshes 6 AM, 11 AM, 2 PM" wording has been removed from the page.)
 2. **Licences.** Does he have permission to republish NSE data, Trendlyne deal data and verbatim X posts on a commercial website? If not, which parts should be dropped (the X posts are the biggest question)?
 3. **Compliance.** The page carries "For information only … not a recommendation", but it lists promoter buying and selling, marquee-investor deals and third-party stock commentary. Has this been reviewed against SEBI's rules for who may publish research?
-4. **ARN.** The tracker's disclaimer names **ARN 46498**. The website still shows a placeholder ARN. Is 46498 correct, so it can replace the placeholder in the footer and trust bar?
-5. **Do we want automatic collection?** If yes, which paid feeds or APIs will he subscribe to?
+4. **ARN.** The tracker's disclaimer names **ARN 46498**, which the footer and trust bar now show. Please confirm it is correct.
+5. ~~**Automatic collection?**~~ Decided 2 Dec 2026: not needed. Quarterly updates are made by the admin.
