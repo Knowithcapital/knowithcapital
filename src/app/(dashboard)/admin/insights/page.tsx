@@ -148,8 +148,18 @@ export default function InsightsAdminPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ pdfUrl, insightId: editingInsight?.id }),
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Conversion failed');
+      // The server can answer with an HTML error page (timeout, crash, size limit) instead of JSON
+      const raw = await res.text();
+      let json: { error?: string; insight?: Insight } = {};
+      try { json = JSON.parse(raw); } catch { /* not JSON */ }
+      if (!res.ok || !json.insight) {
+        const hint =
+          res.status === 504 || res.status === 408 ? 'The conversion took too long and the server stopped it (timeout).'
+          : res.status === 413 ? 'The file is too large for the server.'
+          : res.status >= 500 ? 'The server failed while converting the PDF.'
+          : 'Conversion failed.';
+        throw new Error(json.error || `${hint} (server status ${res.status})`);
+      }
       setConverted(json.insight);
       setEditingInsight(json.insight);
       setTitle(json.insight.title);
