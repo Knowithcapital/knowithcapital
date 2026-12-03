@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Plus, Edit2, Trash2, X, Users, Mail, Phone } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import Pagination, { usePagination } from '@/components/ui/Pagination';
 
 type Contact = {
   id: string;
@@ -109,6 +110,7 @@ export default function ContactsPage() {
     c.lastName.toLowerCase().includes(search.toLowerCase()) ||
     c.email.toLowerCase().includes(search.toLowerCase())
   );
+  const { pageItems, pagerProps } = usePagination(filteredContacts, { pageSize: 25, resetKey: search });
 
   return (
     <div className="min-h-screen bg-[#050505] text-white p-8">
@@ -162,7 +164,7 @@ export default function ContactsPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#2E2E3E]">
-                  {filteredContacts.map(contact => (
+                  {pageItems.map(contact => (
                     <tr key={contact.id} className="hover:bg-[#1A1A24]/40 transition-colors">
                       <td className="px-6 py-4 font-medium text-white">{contact.firstName} {contact.lastName}</td>
                       <td className="px-6 py-4">
@@ -195,6 +197,9 @@ export default function ContactsPage() {
                 </tbody>
               </table>
             )}
+          </div>
+          <div className="px-6 pb-4">
+            <Pagination {...pagerProps} itemLabel={search ? 'matching contacts' : 'contacts'} />
           </div>
         </div>
       </div>

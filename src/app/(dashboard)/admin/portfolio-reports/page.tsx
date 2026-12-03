@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from 'react';
+import Pagination, { usePagination } from '@/components/ui/Pagination';
 import { AlertCircle, CheckCircle2, Download, ExternalLink, FileText, Trash2, Upload, X } from 'lucide-react';
 
 type Client = { id: string; name: string | null; email: string; isActive: boolean };
@@ -210,6 +211,7 @@ export default function PortfolioReportsAdminPage() {
     ? reports.filter(r => `${r.client.email} ${r.client.name ?? ''} ${r.fileName}`.toLowerCase().includes(query.trim().toLowerCase()))
     : reports;
   const waiting = pending.filter(p => p.status !== 'done').length;
+  const { pageItems, pagerProps } = usePagination(shown, { pageSize: 25, resetKey: query });
 
   return (
     <div className="min-h-screen bg-[#050505] text-white p-4 sm:p-8">
@@ -299,7 +301,7 @@ export default function PortfolioReportsAdminPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {shown.map(r => (
+                  {pageItems.map(r => (
                     <tr key={r.id} className="border-b border-[#2E2E3E]/50 hover:bg-[#1E1E2E]/40">
                       <td className="px-4 py-3"><div className="text-white">{r.client.name || '—'}</div><div className="text-xs">{r.client.email}</div></td>
                       <td className="px-4 py-3">{r.reportDate ? formatDate(r.reportDate) : '—'}</td>
@@ -327,6 +329,7 @@ export default function PortfolioReportsAdminPage() {
               </table>
             </div>
           )}
+          <Pagination {...pagerProps} itemLabel={query.trim() ? 'matching reports' : 'reports'} className="px-4 pb-4" />
         </div>
       </div>
     </div>

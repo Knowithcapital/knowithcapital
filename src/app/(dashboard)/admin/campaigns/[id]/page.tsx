@@ -11,6 +11,7 @@ import { AnalyticsDashboard } from "@/components/campaigns/AnalyticsDashboard";
 import { CampaignTimeline } from "@/components/campaigns/CampaignTimeline";
 import { TestEmailModal } from "@/components/campaigns/TestEmailModal";
 import { ConfirmationModal } from "@/components/campaigns/ConfirmationModal";
+import Pagination from "@/components/ui/Pagination";
 
 export default function CampaignDetailPage() {
   const params = useParams();
@@ -20,6 +21,11 @@ export default function CampaignDetailPage() {
   const [campaign, setCampaign] = useState<any>(null);
   const [analytics, setAnalytics] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  // Recipients are loaded one page at a time (a campaign can go to hundreds of people)
+  const [recipients, setRecipients] = useState<{ email: string; status: string; openedAt?: string | null; clickedAt?: string | null }[]>([]);
+  const [recTotal, setRecTotal] = useState(0);
+  const [recPage, setRecPage] = useState(1);
+  const [recPageSize, setRecPageSize] = useState(25);
   const [testModalOpen, setTestModalOpen] = useState(false);
   const [confirmModal, setConfirmModal] = useState<{ isOpen: boolean; action: string | null }>({ isOpen: false, action: null });
 
@@ -41,6 +47,20 @@ export default function CampaignDetailPage() {
   useEffect(() => {
     if (id) fetchCampaign();
   }, [id]);
+
+  useEffect(() => {
+    if (!id) return;
+    let cancelled = false;
+    fetch(`/api/v1/campaigns/${id}/recipients?page=${recPage}&pageSize=${recPageSize}`)
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        if (cancelled || !data) return;
+        setRecipients(data.recipients || []);
+        setRecTotal(data.pagination?.total ?? 0);
+      })
+      .catch(err => console.error(err));
+    return () => { cancelled = true; };
+  }, [id, recPage, recPageSize]);
 
   const handleAction = async () => {
     if (!confirmModal.action) return;
@@ -190,7 +210,7 @@ export default function CampaignDetailPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#2E2E3E]">
-                    {campaign.recipients?.map((rec: any, idx: number) => (
+                    {recipients.map((rec: any, idx: number) => (
                       <tr key={idx} className="hover:bg-[#1A1A24]/50 transition-colors">
                         <td className="px-4 py-3 text-white">{rec.email}</td>
                         <td className="px-4 py-3">
@@ -200,11 +220,12 @@ export default function CampaignDetailPage() {
                         <td className="px-4 py-3">{rec.clickedAt || '-'}</td>
                       </tr>
                     ))}
-                    {(!campaign.recipients || campaign.recipients.length === 0) && (
+                    {recipients.length === 0 && (
                       <tr><td colSpan={4} className="px-4 py-8 text-center text-gray-500">No recipients data available.</td></tr>
                     )}
                   </tbody>
                 </table>
+                <Pagination page={recPage} pageSize={recPageSize} total={recTotal} itemLabel="recipients" onPageChange={setRecPage} onPageSizeChange={sz => { setRecPageSize(sz); setRecPage(1); }} />
               </div>
             </div>
           </div>

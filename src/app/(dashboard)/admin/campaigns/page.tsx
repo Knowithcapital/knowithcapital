@@ -33,11 +33,16 @@ export default function CampaignsPage() {
   const fetchCampaigns = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/v1/campaigns');
-      if (res.ok) {
+      // The API sends at most 100 per request; the table pages through what is loaded, so fetch every page
+      const all: Campaign[] = [];
+      for (let page = 1; page <= 50; page++) {
+        const res = await fetch(`/api/v1/campaigns?page=${page}&pageSize=100`);
+        if (!res.ok) break;
         const data = await res.json();
-        setCampaigns(data.campaigns || []);
+        all.push(...(data.campaigns || []));
+        if (page >= (data.pagination?.totalPages ?? 1)) break;
       }
+      setCampaigns(all);
     } catch (error) {
       console.error('Failed to fetch campaigns', error);
     } finally {
@@ -157,6 +162,7 @@ export default function CampaignsPage() {
                 onView={(id: string) => router.push(`/campaigns/${id}`)}
                 onDelete={(id: string) => setDeleteModal({ isOpen: true, id })}
                 onDuplicate={handleDuplicate}
+                resetKey={`${activeTab}|${search}`}
               />
             )}
           </div>

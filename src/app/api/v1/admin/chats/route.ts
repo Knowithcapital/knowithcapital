@@ -5,12 +5,12 @@ import { requireAdmin } from '@/lib/auth/guards';
 
 export const dynamic = 'force-dynamic';
 
-const PAGE_SIZE = 100;
+const PAGE_SIZE = 25;
 
 /**
- * GET /api/v1/admin/chats?feature=ADVISOR&q=search
- * Conversations with at least one message, newest activity first.
- * `q` matches the person's name/email or any message text.
+ * GET /api/v1/admin/chats?feature=ADVISOR&q=search&page=1
+ * Conversations with at least one message, newest activity first, one page of 25 at a time.
+ * `q` matches the person's name/email or any message text. `total` is the number that match.
  */
 export async function GET(request: NextRequest) {
   const denied = await requireAdmin();
@@ -19,6 +19,7 @@ export async function GET(request: NextRequest) {
   try {
     const feature = request.nextUrl.searchParams.get('feature');
     const q = request.nextUrl.searchParams.get('q')?.trim();
+    const page = Math.max(parseInt(request.nextUrl.searchParams.get('page') || '1', 10) || 1, 1);
 
     const where: Prisma.SessionWhereInput = {
       messages: { some: {} },
@@ -36,7 +37,7 @@ export async function GET(request: NextRequest) {
         : {}),
     };
 
-    const [sessions, counts] = await Promise.all([
+    const [sessions, counts, matched] = await Promise.all([
       prisma.session.findMany({
         where,
         include: {
@@ -45,9 +46,11 @@ export async function GET(request: NextRequest) {
           user: { select: { name: true, email: true } },
         },
         orderBy: { updatedAt: 'desc' },
+        skip: (page - 1) * PAGE_SIZE,
         take: PAGE_SIZE,
       }),
       prisma.session.groupBy({ by: ['feature'], where: { messages: { some: {} } }, _count: { _all: true } }),
+      prisma.session.count({ where }),
     ]);
 
     // Contact details captured by the support assistant in these conversations
@@ -61,7 +64,9 @@ export async function GET(request: NextRequest) {
       success: true,
       sessions: sessions.map(s => ({ ...s, lead: leadBySession.get(s.id) ?? null })),
       counts: Object.fromEntries(counts.map(c => [c.feature, c._count._all])),
-      truncated: sessions.length === PAGE_SIZE,
+      total: matched,
+      page,
+      pageSize: PAGE_SIZE,
     });
   } catch (error) {
     console.error('Admin Chats API Error:', error);

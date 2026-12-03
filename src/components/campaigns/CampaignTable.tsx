@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
+import Pagination, { usePagination } from "@/components/ui/Pagination";
 import { CampaignStatusBadge } from "./CampaignStatusBadge";
-import { Eye, Copy, Trash2, ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
+import { Eye, Copy, Trash2, MoreHorizontal } from "lucide-react";
 import { motion } from "framer-motion";
 
 type Campaign = {
@@ -21,15 +22,12 @@ interface CampaignTableProps {
   onDelete: (id: string) => void;
   onDuplicate: (id: string) => void;
   onView: (id: string) => void;
+  /** A filter or search text; changing it sends the table back to page 1. */
+  resetKey?: string;
 }
 
-export function CampaignTable({ campaigns, onDelete, onDuplicate, onView }: CampaignTableProps) {
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
-  
-  const totalPages = Math.ceil(campaigns.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const currentCampaigns = campaigns.slice(startIndex, startIndex + itemsPerPage);
+export function CampaignTable({ campaigns, onDelete, onDuplicate, onView, resetKey }: CampaignTableProps) {
+  const { pageItems: currentCampaigns, pagerProps } = usePagination(campaigns, { pageSize: 10, resetKey });
 
   if (campaigns.length === 0) {
     return (
@@ -122,40 +120,7 @@ export function CampaignTable({ campaigns, onDelete, onDuplicate, onView }: Camp
           </table>
         </div>
         
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between px-6 py-4 border-t border-[#2E2E3E]/50 bg-[#1E1E2E]/20">
-            <div className="text-sm text-gray-400">
-              Showing <span className="font-medium text-white">{startIndex + 1}</span> to <span className="font-medium text-white">{Math.min(startIndex + itemsPerPage, campaigns.length)}</span> of <span className="font-medium text-white">{campaigns.length}</span> campaigns
-            </div>
-            <div className="flex items-center gap-2">
-              <button 
-                onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                disabled={currentPage === 1}
-                className="p-1 rounded-md text-gray-400 hover:text-white hover:bg-white/5 disabled:opacity-50 disabled:hover:bg-transparent transition-colors"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <div className="flex gap-1">
-                {Array.from({ length: totalPages }).map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setCurrentPage(i + 1)}
-                    className={`w-8 h-8 rounded-md text-sm transition-colors ${currentPage === i + 1 ? 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white font-medium shadow-lg' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}
-                  >
-                    {i + 1}
-                  </button>
-                ))}
-              </div>
-              <button 
-                onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                disabled={currentPage === totalPages}
-                className="p-1 rounded-md text-gray-400 hover:text-white hover:bg-white/5 disabled:opacity-50 disabled:hover:bg-transparent transition-colors"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </div>
-          </div>
-        )}
+        <Pagination {...pagerProps} itemLabel="campaigns" className="px-6 pb-4 border-t border-[#2E2E3E]/50 bg-[#1E1E2E]/20" />
       </div>
     </div>
   );

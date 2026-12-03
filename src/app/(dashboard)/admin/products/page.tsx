@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Pagination, { usePagination } from '@/components/ui/Pagination';
 import { AlertCircle, CheckCircle2, Download, Eye, EyeOff, Pencil, Plus, Trash2, Upload, X, Package } from 'lucide-react';
 import { uploadFile } from '@/lib/uploadClient';
 import {
@@ -97,6 +98,7 @@ export default function ProductsAdminPage() {
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [importMode, setImportMode] = useState<'append' | 'replace'>('append');
   const [logoBusy, setLogoBusy] = useState(false);
+  const { pageItems, pagerProps } = usePagination(rows, { pageSize: 25, resetKey: category });
 
   const meta = PRODUCT_CATEGORIES.find(c => c.id === category)!;
 
@@ -322,7 +324,7 @@ export default function ProductsAdminPage() {
             </div>
           ) : (
             <div className="flex flex-col gap-3">
-              {rows.map(r => (
+              {pageItems.map(r => (
                 editingId === r.id ? <div key={r.id}>{formEl}</div> : (
                   <div key={r.id} className={`flex gap-3 p-4 rounded-xl border border-[#2E2E3E] bg-[#0A0A0F] ${r.isActive ? '' : 'opacity-60'}`}>
                     {r.logoUrl && <img src={r.logoUrl} alt="" className="h-10 w-16 object-contain rounded bg-white p-0.5 shrink-0" />}
@@ -360,6 +362,7 @@ export default function ProductsAdminPage() {
               ))}
             </div>
           )}
+          <Pagination {...pagerProps} itemLabel="products" />
         </div>
       </div>
     </div>

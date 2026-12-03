@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Upload, Plus, Search, Trash2, UserCheck, AlertCircle, CheckCircle2 } from 'lucide-react';
+import Pagination from '@/components/ui/Pagination';
 
 type Client = { id: string; name: string | null; email: string; isActive: boolean; lastLoginAt: string | null; createdAt: string };
 
@@ -52,32 +53,43 @@ async function parseFile(file: File): Promise<{ name: string; email: string }[]>
 
 export default function ClientAccessPage() {
   const [clients, setClients] = useState<Client[]>([]);
-  const [stats, setStats] = useState({ total: 0, active: 0 });
+  const [stats, setStats] = useState({ total: 0, active: 0, matched: 0 });
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
+  const [search, setSearch] = useState(''); // the query actually sent, after a short typing pause
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
 
-  const load = () =>
-    fetch('/api/v1/admin/clients')
-      .then(res => res.json())
-      .then(json => {
-        setClients(json.clients || []);
-        setStats({ total: json.total || 0, active: json.active || 0 });
-        setLoading(false);
-      });
+  const load = useCallback(
+    () =>
+      fetch(`/api/v1/admin/clients?${new URLSearchParams({ q: search, page: String(page), pageSize: String(pageSize) })}`)
+        .then(res => res.json())
+        .then(json => {
+          const matched = json.matched || 0;
+          const lastPage = Math.max(1, Math.ceil(matched / pageSize));
+          // The last person on the last page was removed: step back to the new last page
+          if (page > lastPage) { setPage(lastPage); return; }
+          setClients(json.clients || []);
+          setStats({ total: json.total || 0, active: json.active || 0, matched });
+          setLoading(false);
+        }),
+    [search, page, pageSize],
+  );
 
   useEffect(() => {
     load();
-  }, []);
+  }, [load]);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return q ? clients.filter(c => c.email.includes(q) || (c.name || '').toLowerCase().includes(q)) : clients;
-  }, [clients, query]);
+  // Wait for a pause in typing before searching the database
+  useEffect(() => {
+    const t = setTimeout(() => { setSearch(query.trim()); setPage(1); }, 300);
+    return () => clearTimeout(t);
+  }, [query]);
 
   const submitRows = async (rows: { name?: string; email: string }[]) => {
     setBusy(true);
@@ -181,10 +193,10 @@ export default function ClientAccessPage() {
 
           {loading ? (
             <p className="text-gray-400 py-12 text-center">Loading…</p>
-          ) : filtered.length === 0 ? (
+          ) : clients.length === 0 ? (
             <div className="py-12 text-center text-gray-400">
               <UserCheck className="w-10 h-10 mx-auto mb-3 text-gray-600" />
-              {clients.length === 0 ? 'No approved clients yet — upload your client list to get started.' : 'No matches.'}
+              {stats.total === 0 ? 'No approved clients yet — upload your client list to get started.' : 'No matches.'}
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -199,7 +211,7 @@ export default function ClientAccessPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filtered.map(c => (
+                  {clients.map(c => (
                     <tr key={c.id} className="border-b border-[#2E2E3E]/50 hover:bg-[#1E1E2E]/40">
                       <td className="px-4 py-3 text-white">{c.name || '—'}</td>
                       <td className="px-4 py-3">{c.email}</td>
@@ -228,6 +240,14 @@ export default function ClientAccessPage() {
               </table>
             </div>
           )}
+          <Pagination
+            page={page}
+            pageSize={pageSize}
+            total={stats.matched}
+            onPageChange={setPage}
+            onPageSizeChange={s => { setPageSize(s); setPage(1); }}
+            itemLabel={search ? 'matching clients' : 'clients'}
+          />
         </div>
       </div>
     </div>

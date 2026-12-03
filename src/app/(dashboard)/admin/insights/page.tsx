@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import Pagination, { usePagination } from '@/components/ui/Pagination';
 import { Plus, FileText, Image as ImageIcon, Trash2, Pencil, X, BookOpen, Eye, UploadCloud, Loader2, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import dynamic from 'next/dynamic';
@@ -35,6 +36,7 @@ const fileClass = 'w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 fi
 
 export default function InsightsAdminPage() {
   const [insights, setInsights] = useState<Insight[]>([]);
+  const { pageItems: pagedInsights, pagerProps: insightPager } = usePagination(insights, { pageSize: 10 });
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingInsight, setEditingInsight] = useState<Insight | null>(null);
@@ -274,7 +276,7 @@ export default function InsightsAdminPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {insights.map((insight) => (
+                    {pagedInsights.map((insight) => (
                       <tr key={insight.id} className="border-b border-[#2E2E3E]/50 hover:bg-[#1E1E2E]/40 transition-colors">
                         <td className="px-6 py-4">
                           <span className="flex items-center gap-2 whitespace-nowrap">
@@ -346,6 +348,7 @@ export default function InsightsAdminPage() {
                 </table>
               </div>
             )}
+            <Pagination {...insightPager} itemLabel="insights" />
           </div>
         </div>
       </div>

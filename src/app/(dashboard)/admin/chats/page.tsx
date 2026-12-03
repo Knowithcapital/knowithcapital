@@ -7,6 +7,9 @@ import { advisorConfig } from '@/lib/config/advisor.config';
 import { healthConfig } from '@/lib/config/health.config';
 import { portfolioConfig } from '@/lib/config/portfolio.config';
 import { taxConfig } from '@/lib/config/tax.config';
+import Pagination from '@/components/ui/Pagination';
+
+const PAGE_SIZE = 25; // matches the API
 
 type ChatMessage = { id: string; role: string; content: string; createdAt: string };
 type Lead = { name: string; email: string | null; phone: string | null; city: string | null; investmentRange: string | null; status: string };
@@ -58,7 +61,8 @@ const display = (v: unknown) => (v == null || v === '' ? null : typeof v === 'ob
 export default function ChatLogsPage() {
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [counts, setCounts] = useState<Record<string, number>>({});
-  const [truncated, setTruncated] = useState(false);
+  const [matched, setMatched] = useState(0); // chats that fit the filter and search, across all pages
+  const [page, setPage] = useState(1);
   const [feature, setFeature] = useState('ALL');
   const [query, setQuery] = useState('');
   const [debounced, setDebounced] = useState('');
@@ -76,18 +80,19 @@ export default function ChatLogsPage() {
     const params = new URLSearchParams();
     if (feature !== 'ALL') params.set('feature', feature);
     if (debounced) params.set('q', debounced);
+    params.set('page', String(page));
     fetch(`/api/v1/admin/chats?${params}`)
       .then(res => res.json())
       .then(data => {
         if (cancelled || !data.success) return;
         setSessions(data.sessions);
         setCounts(data.counts || {});
-        setTruncated(Boolean(data.truncated));
+        setMatched(data.total ?? data.sessions.length);
       })
       .catch(error => console.error('Failed to fetch sessions:', error))
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [feature, debounced, reloadKey]);
+  }, [feature, debounced, page, reloadKey]);
 
   const selected = useMemo(() => sessions.find(s => s.id === selectedId) ?? null, [sessions, selectedId]);
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
@@ -160,7 +165,7 @@ export default function ChatLogsPage() {
           </div>
           <select
             value={feature}
-            onChange={e => { setLoading(true); setFeature(e.target.value); setSelectedId(null); }}
+            onChange={e => { setLoading(true); setFeature(e.target.value); setPage(1); setSelectedId(null); }}
             className="w-full bg-[#111118] border border-[#1F1F1F] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#2E2E3E]"
             aria-label="Filter by tool"
           >
@@ -175,7 +180,7 @@ export default function ChatLogsPage() {
             <input
               type="text"
               value={query}
-              onChange={e => { setQuery(e.target.value); setLoading(true); }}
+              onChange={e => { setQuery(e.target.value); setPage(1); setLoading(true); }}
               placeholder="Search name, email or message…"
               className="w-full bg-[#111118] border border-[#1F1F1F] rounded-lg pl-9 pr-4 py-2 text-sm text-white focus:outline-none focus:border-[#2E2E3E]"
             />
@@ -218,10 +223,21 @@ export default function ChatLogsPage() {
                   </button>
                 );
               })}
-              {truncated && <p className="text-[11px] text-gray-600 text-center py-2">Showing the 100 most recent. Use search to find older chats.</p>}
             </>
           )}
         </div>
+        {matched > PAGE_SIZE && (
+          <div className="border-t border-[#1F1F1F] p-3">
+            <Pagination
+              compact
+              page={page}
+              pageSize={PAGE_SIZE}
+              total={matched}
+              itemLabel="chats"
+              onPageChange={p => { setLoading(true); setSelectedId(null); setPage(p); }}
+            />
+          </div>
+        )}
       </div>
 
       {/* Conversation */}

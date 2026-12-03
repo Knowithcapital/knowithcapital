@@ -2,31 +2,34 @@
 
 import { useState, useEffect } from 'react';
 import { User, Phone, Mail, MapPin, Briefcase, Clock } from 'lucide-react';
+import Pagination from '@/components/ui/Pagination';
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
 
 export default function LeadsAdmin() {
   const [leads, setLeads] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const [total, setTotal] = useState(0);
 
   useEffect(() => {
-    fetchLeads();
-  }, []);
-
-  const fetchLeads = async () => {
-    setIsLoading(true);
-    try {
-      // The API exists at /api/v1/leads, it takes some params. 
-      // We will just fetch the first 50.
-      const res = await fetch('/api/v1/leads?pageSize=50');
-      if (res.ok) {
-        const json = await res.json();
-        setLeads(json.leads || []);
+    let cancelled = false;
+    (async () => {
+      setIsLoading(true);
+      try {
+        const res = await fetch(`/api/v1/leads?page=${page}&pageSize=${pageSize}`);
+        if (res.ok && !cancelled) {
+          const json = await res.json();
+          setLeads(json.leads || []);
+          setTotal(json.pagination?.total ?? (json.leads || []).length);
+        }
+      } catch (e) {
+        console.error(e);
       }
-    } catch (e) {
-      console.error(e);
-    }
-    setIsLoading(false);
-  };
+      if (!cancelled) setIsLoading(false);
+    })();
+    return () => { cancelled = true; };
+  }, [page, pageSize]);
 
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-8">
@@ -88,6 +91,16 @@ export default function LeadsAdmin() {
                 ))}
               </tbody>
             </table>
+          </div>
+          <div className="px-4 pb-4 border-t border-[#1F1F1F]">
+            <Pagination
+              page={page}
+              pageSize={pageSize}
+              total={total}
+              itemLabel="leads"
+              onPageChange={setPage}
+              onPageSizeChange={s => { setPageSize(s); setPage(1); }}
+            />
           </div>
         </div>
       ) : (
