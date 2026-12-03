@@ -4,7 +4,7 @@ Everything still needed to call the website 100% complete, in one place. Target:
 
 Tick items off as they are done. **Us** = the developer, **Abhinav** = the client. Older detail lives in [action-items-2026-10-08.md](action-items-2026-10-08.md) and [action-items-2026-10-30.md](action-items-2026-10-30.md); this file is the single list to work from.
 
-Last updated: 2 December 2026.
+Last updated: 3 December 2026.
 
 ---
 
@@ -34,8 +34,10 @@ Last updated: 2 December 2026.
 - [ ] **Decide whether to take the live domain down** until everything is ready (Abhinav said okay, but wants email and phone updated first).
 
 ### Storage (Cloudflare R2, decision 2)
-- [ ] Create the **private** bucket (client reports) and the **public** bucket (insight files and forms), then the API token and CORS policy: [storage-setup-r2.md](storage-setup-r2.md).
-- [ ] Set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PRIVATE_BUCKET`, `R2_PUBLIC_BUCKET`, `R2_PUBLIC_URL` in Vercel and `.env.local`.
+- [x] Create the **private** bucket (`knowith-private`) and the API token (3 Dec; connection tested: write, read and delete all worked).
+- [ ] Optional: create the **public** bucket (insight files and forms) and its CORS policy: [storage-setup-r2.md](storage-setup-r2.md). Without it, public files stay on Cloudinary.
+- [ ] Set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` and `R2_PRIVATE_BUCKET` **in Vercel** (already set in the local `.env`), plus `R2_PUBLIC_BUCKET` and `R2_PUBLIC_URL` if the public bucket is made. Then redeploy.
+- [ ] Set the R2 CORS policy on the private bucket if report downloads are blocked in the browser.
 - [ ] **Test the whole report flow on the live site** with a real-size (15 MB+) PDF: upload for a test client, sign in as that client, view, download, upload a second one and confirm the first is deleted from R2.
 - [ ] **Re-test an insight PDF upload**, the conversion and the "Download PDF" button.
 - [ ] Test a **form upload** (Admin → Forms) and the download from the public Forms page.
@@ -52,9 +54,11 @@ Last updated: 2 December 2026.
 - [ ] Decide on the dedicated server and the Gemini subscription (decision 7, TBD).
 
 ### Email
-- [ ] **Create the company mailbox** on GoDaddy and link it to Gmail and Outlook (needs GoDaddy access, A-1). Most likely **invest@knowithcapital.com**; confirm the exact address first.
-- [ ] **Verify the sender domain in Brevo** (SPF, DKIM, DMARC), create `BREVO_API_KEY` and set `OTP_FROM_EMAIL`, so sign-in codes come from the company address.
-- [ ] Update the website's email address and phone numbers once Abhinav sends them (section 3).
+- [ ] **Create the company mailbox** on GoDaddy and link it to Gmail and Outlook (GoDaddy access is available now). Most likely **invest@knowithcapital.com**; confirm the exact address first.
+- [x] **Brevo set up** (3 Dec): sender domain authenticated (both DKIM records and DMARC checked), API key created, `BREVO_API_KEY` and `OTP_FROM_EMAIL` (`no-reply@knowithcapital.com`) set in the local `.env`. The sender address needs no mailbox because the domain is authenticated.
+- [ ] **Add `BREVO_API_KEY` and `OTP_FROM_EMAIL` to Vercel**, redeploy, then request a sign-in code on the live login page and check it reaches the inbox (and not spam). Remove `RESEND_API_KEY` and `GROK_API_KEY` from Vercel.
+- [x] **Phone number** on the website and WhatsApp button: one number, **+91 95097 58200** (3 Dec).
+- [ ] Replace the **demo email address** (`info@knowithcapital.demo`) on the home and contact pages with the real company address once the mailbox exists.
 
 ### Content that depends on the live domain
 - [ ] Check the **logo shows in the sign-in email** once the domain serves the site.
@@ -68,21 +72,21 @@ Last updated: 2 December 2026.
 
 - [ ] **SIF, AIF, Gift City and PMS lists** — layout, columns, sort/search, admin form and Excel/CSV import are done. Load the real data (Abhinav sends it).
 - [ ] **Forms page** (footer → Forms) — built, with an admin upload tool. Upload the KYC, transfer, transmission and transaction forms.
-- [ ] **Legal pages** (Privacy, Terms, Disclosures) — built, with an admin editor. Paste the final text (section 4 explains why the FundzBazar texts cannot be used as they are).
+- [x] **Legal pages** (Privacy, Terms, Disclosures) — built, with an admin editor, and loaded on 3 Dec with the text from the three FundzBazar / Prudent documents Abhinav supplied. Review needed: see section 4.
 - [ ] **Quarterly Results Tracker** — built; admin updates it each quarter.
-- [ ] **Client portfolio PDFs** — built; needs R2 connected and the client list loaded.
+- [ ] **Client portfolio PDFs** — built; R2 is connected and the client list is loaded (3 Dec). Still to do: set R2 in Vercel and upload the first reports in Admin → Portfolio Reports.
 - [ ] **FAQs** — built; Abhinav can edit them in Admin → FAQs.
 
 ---
 
 ## 3. Waiting on Abhinav
 
-- [ ] **A-1 GoDaddy access and OTPs** (he is free 5:00–6:00 PM).
-- [ ] **A-2 Two phone numbers** for the website and the WhatsApp button, and the **email address**. The site still shows a demo phone and email.
-- [ ] **A-3 Client list** (Excel with name and email), and how to handle emails shared by several family members (one email keeps only the first name).
+- [x] **A-1 GoDaddy access and OTPs** (done 3 Dec).
+- [ ] **A-2 Email address** for the website. The phone is done (one number for calls and WhatsApp, +91 95097 58200); the site still shows a demo email.
+- [x] **A-3 Client list** received and imported on 3 Dec: 530 rows became **393 approved clients** (one account per email; 97 emails are shared by family members, and each such account carries the first name listed). Names were changed from ALL CAPS to normal capitals. All of them can sign in with an email code and use the AI tools and My Portfolio. Edit or add people in Admin → Client Access.
 - [ ] **A-4 Photos and key points for Our Story** (events, meeting investors, office, milestones with fund managers). Photos in high quality, PNG or JPG, shared through Google Drive.
 - [ ] **A-5 Forms** to host (see section 2).
-- [ ] **A-6 Final legal text** (see section 4).
+- [ ] **A-6 Confirm the legal text** (see section 4): the supplied documents are loaded, but they are Prudent's.
 - [ ] **A-7 Taxation write-up** (text and tables) for Insights.
 - [ ] **A-8 Quiz content updates.**
 - [ ] **A-9 Fund calculation formulas** he wants shown, and the formula for fine-tuning the performance data.
@@ -102,7 +106,7 @@ Last updated: 2 December 2026.
 
 - [ ] **Confirm ARN 46498.** The footer, trust bar and search-engine data now show **ARN-46498** (from Abhinav's tracker and market-cycle pages). Confirm it is the right number for Knowith Capital, or change it in one place (`NEXT_PUBLIC_ARN`).
 - [ ] **Trust bar claims.** The home page still shows "SEBI Reg. Placeholder", "BSE Star MF Partner" and "ISO 9001:2015". Confirm which are true; we remove the rest. The footer also says AUM figures and testimonials are placeholders. Replace the placeholder numbers (AUM, years, families served) and confirm the testimonials are real and approved.
-- [ ] **Do not publish the three FundzBazar documents unchanged.** They name Prudent Corporate Advisory Services and its ARN, and the privacy policy describes data this website does not collect (PAN, date of birth, bank details, passwords). Agree with Abhinav: Knowith-specific versions, or a clear note that they apply to the FundzBazar platform plus a short notice for this site. Then paste the final text in Admin → Legal Pages.
+- [ ] **Review the legal pages now loaded from the FundzBazar documents.** On 3 Dec the three documents were loaded word for word, as asked. They still name Prudent Corporate Advisory Services (ARN 9992, Ahmedabad address, "Fundzbazar" and "Prudent" throughout), and the privacy policy describes data this website does not collect (PAN, date of birth, bank details, passwords). Before launch, agree with Abhinav and his adviser: Knowith-specific versions, or a clear note that these apply to the FundzBazar platform plus a short notice for this site. Edit in Admin → Legal Pages (clearing a page brings back the "being finalised" notice).
 - [ ] **Licence to republish** NSE data, Trendlyne deal data and verbatim X posts in the Quarterly Results Tracker; drop whatever he is not licensed to show.
 - [ ] **SEBI research-publishing check** of the tracker's content (promoter and marquee-investor deals, third-party stock commentary).
 - [ ] **Privacy of client reports:** keep the report bucket private (no public access, no custom domain).
@@ -136,6 +140,14 @@ Last updated: 2 December 2026.
 - [x] Quarterly Results Tracker, stored in the database, shown on Insights, admin-updatable.
 - [x] Database moved to the new Neon project; code pushed to the company GitHub repository.
 - [x] Client guide (one page per area) and fund-metric formulas documented.
+
+### Done on 3 Dec 2026
+- [x] **Brevo replaces Resend** for sign-in codes and campaign emails (no extra package; the old key is no longer used).
+- [x] **Brevo and R2 connected** locally (domain authenticated, key created; private R2 bucket created and tested).
+- [x] **One contact number**, +91 95097 58200, on the home page, the contact page and the WhatsApp button (set in one place, `src/lib/site.ts`).
+- [x] **Legal pages loaded** from the three supplied documents (Privacy 8,953 characters; Terms 70,510; Disclosures 4,067), checked word for word against the sources.
+- [x] **393 clients approved** from the client list so they can sign in with an email code.
+- [x] **Project copied to the D drive** (`D:\knowith`) because C: was full.
 
 ### Done on 30 Nov – 2 Dec 2026
 - [x] SIF, AIF, Gift City and PMS listings follow the standard performance layout (logo, category rank, inception, AUM, strategy, benchmark, returns 1M to since inception); AIF tab added.

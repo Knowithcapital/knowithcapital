@@ -6,6 +6,11 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://knowithcap
 
 export const SITE_NAME = 'Knowith Capital';
 
+/** The one contact number for calls and WhatsApp, as shown on the site. Digits-only form is for wa.me links. */
+export const PHONE_DISPLAY = '+91 95097 58200';
+export const PHONE_DIGITS = '919509758200';
+export const WHATSAPP_URL = `https://wa.me/${PHONE_DIGITS}`;
+
 /**
  * AMFI registration number shown in the footer and trust bar.
  * 46498 is the number on Abhinav's own market-cycle pages and results tracker; confirm it is the one

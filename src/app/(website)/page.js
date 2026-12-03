@@ -10,7 +10,7 @@ import TestimonialCarousel from '@/components/TestimonialCarousel';
 import HeroFaq from '@/components/HeroFaq';
 import ContactForm from '@/components/ContactForm';
 import LatestInsights from '@/components/LatestInsights';
-import { ARN } from '@/lib/site';
+import { ARN, PHONE_DISPLAY } from '@/lib/site';
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 40 },
@@ -285,7 +285,7 @@ export default function Home() {
                 </div>
                 <div className={styles.infoItem}>
                   <h5>CALL US</h5>
-                  <p>+91 98765 43210</p>
+                  <p>{PHONE_DISPLAY}</p>
                 </div>
                 <div className={styles.infoItem}>
                   <h5>EMAIL</h5>

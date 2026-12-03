@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ContactForm from '@/components/ContactForm';
+import { PHONE_DISPLAY } from '@/lib/site';
 import styles from './page.module.css';
 
 const fadeUp = {
@@ -41,7 +42,7 @@ export default function Contact() {
                   </div>
                   <div className={styles.infoItem}>
                     <h5>DIRECT LINE</h5>
-                    <p>+91 98765 43210</p>
+                    <p>{PHONE_DISPLAY}</p>
                   </div>
                   <div className={styles.infoItem}>
                     <h5>PRIVATE ADVISORY DESK</h5>
