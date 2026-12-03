@@ -38,7 +38,7 @@ This page lists **every kind of information the website keeps**, where it is kep
 | **Cloudinary** | Public insight images and PDFs until they move to R2 | The uploaded files |
 | **Neon** | The private database | All stored information above |
 | **Google Gemini (AI)** | Chat assistant, research tools, PDF-to-article, Narrative Planner, estimates in Global Markets | The text a person types into those tools, and the pages of PDFs you upload for Insights. It does **not** receive the client list |
-| **Resend** | Emails: sign-in codes and campaigns | The recipient's email and the message |
+| **Brevo** | Emails: sign-in codes and campaigns | The recipient's email and the message |
 | **Web3Forms** | The contact-form enquiries | What the visitor typed in the form |
 | **Yahoo Finance** | Ticker and Global Markets prices | Nothing about people |
 | **AMFI, TigZig, mfapi.in** | Mutual fund and ETF data | Nothing about people |

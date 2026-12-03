@@ -53,7 +53,7 @@ Last updated: 2 December 2026.
 
 ### Email
 - [ ] **Create the company mailbox** on GoDaddy and link it to Gmail and Outlook (needs GoDaddy access, A-1). Most likely **invest@knowithcapital.com**; confirm the exact address first.
-- [ ] **Verify the domain in Resend** and set `OTP_FROM_EMAIL`, so sign-in codes come from the company address.
+- [ ] **Verify the sender domain in Brevo** (SPF, DKIM, DMARC), create `BREVO_API_KEY` and set `OTP_FROM_EMAIL`, so sign-in codes come from the company address.
 - [ ] Update the website's email address and phone numbers once Abhinav sends them (section 3).
 
 ### Content that depends on the live domain

@@ -88,7 +88,7 @@ export async function POST(req: Request) {
         description: data.description || null,
         templateId: data.templateId || null,
         fromName: data.fromName || 'Knowith Capital',
-        fromEmail: data.fromEmail || 'onboarding@resend.dev',
+        fromEmail: data.fromEmail || 'invest@knowithcapital.com',
         replyTo: data.replyTo || null,
         tags: data.tags ? JSON.stringify(data.tags) : null,
         status: 'DRAFT',

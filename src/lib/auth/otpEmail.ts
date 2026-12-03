@@ -1,18 +1,18 @@
-import { Resend } from 'resend';
+import { parseSender, sendBrevoEmail } from '@/lib/email/brevo';
 import { SITE_URL } from '@/lib/site';
 
 /**
- * Sends a sign-in code. Uses Resend with OTP_FROM_EMAIL
- * (e.g. "Knowith Capital <invest@knowithcapital.com>", on a domain verified in Resend).
+ * Sends a sign-in code. Uses Brevo with OTP_FROM_EMAIL
+ * (e.g. "Knowith Capital <invest@knowithcapital.com>", a sender or domain verified in Brevo).
  * In local development without a key, the code is logged to the server console.
  */
 export async function sendOtpEmail(to: string, code: string, name?: string | null): Promise<void> {
-  const apiKey = process.env.RESEND_API_KEY;
+  const apiKey = process.env.BREVO_API_KEY;
   const from = process.env.OTP_FROM_EMAIL;
 
   if (!apiKey || !from) {
     if (process.env.NODE_ENV === 'production') {
-      throw new Error('Email sending is not configured (RESEND_API_KEY / OTP_FROM_EMAIL)');
+      throw new Error('Email sending is not configured (BREVO_API_KEY / OTP_FROM_EMAIL)');
     }
     console.log(`[OTP] Sign-in code for ${to}: ${code} (email not configured — dev only)`);
     return;
@@ -28,12 +28,11 @@ export async function sendOtpEmail(to: string, code: string, name?: string | nul
     <p style="margin:0;font-size:12px;color:#6B7876">If you didn't request this, you can ignore this email — no one can sign in without the code.</p>
   </div>`;
 
-  const { error } = await new Resend(apiKey).emails.send({
-    from,
+  await sendBrevoEmail(apiKey, {
+    from: parseSender(from),
     to,
     subject: `${code} is your Knowith Capital sign-in code`,
     html,
     text: `${greeting}\n\nYour Knowith Capital sign-in code is ${code}. It expires in 10 minutes.\n\nIf you didn't request this, ignore this email.`,
   });
-  if (error) throw new Error(error.message);
 }

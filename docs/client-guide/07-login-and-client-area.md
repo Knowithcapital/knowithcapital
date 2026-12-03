@@ -16,7 +16,7 @@ Covers the **Login** page (`/login`), the **research tools** and **Your portfoli
 
 1. The client enters their email.
 2. **Only emails on your approved list can sign in.** The list is managed in **Admin → Client Access**. If the email is not on it, no code is sent.
-3. The website emails a **6-digit code** (sent through the Resend email service). The code works for **10 minutes** and only once.
+3. The website emails a **6-digit code** (sent through the Brevo email service). The code works for **10 minutes** and only once.
 4. The client types the code and is signed in. **There is no password.** The sign-in lasts 30 days on that device.
 
 **Protection:** a client can ask for three codes per hour; after a couple of wrong codes sign-in is locked for an hour; and the number of attempts per network is limited. Suspending a client in Client Access stops them immediately, even if they are signed in.

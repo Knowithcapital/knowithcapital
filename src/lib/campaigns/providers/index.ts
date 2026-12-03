@@ -1,5 +1,5 @@
 import { EmailProvider } from './EmailProvider';
-import { ResendProvider } from './ResendProvider';
+import { BrevoProvider } from './BrevoProvider';
 import { ConsoleProvider } from './ConsoleProvider';
 
 let providerInstance: EmailProvider | null = null;
@@ -7,14 +7,14 @@ let providerInstance: EmailProvider | null = null;
 export function getEmailProvider(): EmailProvider {
   if (providerInstance) return providerInstance;
 
-  const resendApiKey = process.env.RESEND_API_KEY;
-  
-  if (resendApiKey) {
-    providerInstance = new ResendProvider(resendApiKey);
+  const brevoApiKey = process.env.BREVO_API_KEY;
+
+  if (brevoApiKey) {
+    providerInstance = new BrevoProvider(brevoApiKey);
   } else {
-    console.warn('RESEND_API_KEY not found in environment variables. Falling back to ConsoleProvider.');
+    console.warn('BREVO_API_KEY not found in environment variables. Falling back to ConsoleProvider.');
     providerInstance = new ConsoleProvider();
   }
-  
+
   return providerInstance;
 }

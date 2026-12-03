@@ -33,7 +33,6 @@
     "react-pdf": "^10.5.0",
     "read-excel-file": "^9.3.10",
     "recharts": "^3.10.0",
-    "resend": "^6.18.1",
     "rss-parser": "^3.13.0",
     "sanitize-html": "^2.18.0",
     "sharp": "^0.35.5",

@@ -18,7 +18,7 @@ Email marketing to your own contact list.
 - **Audience:** your contacts (name, email, phone). People who unsubscribe are never emailed again.
 - **Email Templates:** reusable email designs with merge fields such as the recipient's name.
 - **Campaigns:** choose a template and audience, send a test, then schedule or send. You can pause a campaign.
-- Emails are sent through the Resend service. Opens, clicks, bounces and unsubscribes are tracked per campaign and shown on the campaign page.
+- Emails are sent through the Brevo service. Opens, clicks, bounces and unsubscribes are tracked per campaign and shown on the campaign page.
 
 ### Chat Logs
 Every conversation from the chat assistant and the research tools: who (name and email if signed in), the full messages, the details collected, the report generated, and any lead captured. Search by name, email or text, and filter by tool.

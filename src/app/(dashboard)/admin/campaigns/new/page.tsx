@@ -31,7 +31,7 @@ export default function NewCampaignWizard() {
     subject: '',
     description: '',
     fromName: 'Knowith AI',
-    fromEmail: 'onboarding@resend.dev',
+    fromEmail: 'invest@knowithcapital.com',
     replyTo: 'support@knowith.com',
     templateId: '',
     recipients: [],
