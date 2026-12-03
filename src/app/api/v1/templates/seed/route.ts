@@ -1,9 +1,13 @@
+import { requireAdmin } from '@/lib/auth/guards';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { defaultTemplates } from '@/lib/campaigns/templates/defaults';
 
 // POST: Seed default templates
 export async function POST() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const existingDefaults = await prisma.emailTemplate.count({
       where: { isDefault: true },

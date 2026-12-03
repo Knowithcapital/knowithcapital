@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/auth/guards';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { z } from 'zod';
@@ -14,6 +15,9 @@ const CreateTemplateBody = z.object({
 });
 
 export async function GET(req: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const { searchParams } = new URL(req.url);
     const category = searchParams.get('category') || undefined;
@@ -41,6 +45,9 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     const data = CreateTemplateBody.parse(body);
