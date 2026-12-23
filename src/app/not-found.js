@@ -3,27 +3,8 @@
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { Fraunces, Manrope, IBM_Plex_Mono } from "next/font/google";
+import { fraunces, manrope, ibmMono } from "@/fonts";
 import "./(website)/website.css";
-
-const fraunces = Fraunces({ 
-  subsets: ["latin"], 
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: '--font-display'
-});
-
-const manrope = Manrope({ 
-  subsets: ["latin"], 
-  weight: ["400", "500", "600", "700", "800"],
-  variable: '--font-body'
-});
-
-const ibmMono = IBM_Plex_Mono({ 
-  subsets: ["latin"], 
-  weight: ["400", "500", "600"],
-  variable: '--font-mono'
-});
 
 export default function NotFound() {
   return (
