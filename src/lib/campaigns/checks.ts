@@ -26,6 +26,11 @@ export function findEmailProblems(html: string, subject = ''): string[] {
     problems.push(`The button or link "${stripTags(m[2]) || 'image'}" does not go anywhere yet. Add its web address, starting with https://`);
   }
 
+  // Older templates used this address, which is not our website
+  if (/href\s*=\s*["']https?:\/\/(www\.)?knowith\.com(?=[/"'?#])/i.test(body)) {
+    problems.push('A button or link opens knowith.com, which is not your website. Change it to a page on knowithcapital.com.');
+  }
+
   for (const line of new Set(SAMPLE_TEXT.filter(s => body.includes(s.find)).map(s => s.say))) {
     problems.push(`Replace ${line} with real information.`);
   }

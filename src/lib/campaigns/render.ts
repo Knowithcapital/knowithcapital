@@ -22,6 +22,8 @@ const FOOTER = `
   <p style="margin:0;"><a href="{{unsubscribe}}" style="color:#6b7280;">Unsubscribe</a> &nbsp;|&nbsp; <a href="{{viewInBrowser}}" style="color:#6b7280;">View in browser</a></p>
 </div>`;
 
+const OWN_SITE = new RegExp(`(\\b(?:href|src)\\s*=\\s*["'])https?://(?:www\\.)?${new URL(SITE_URL).host.replace(/^www\./, '').replaceAll('.', '\\.')}(?=[/"'?#])`, 'gi');
+
 const beforeBodyEnd = (html: string, extra: string) => {
   const at = html.toLowerCase().lastIndexOf('</body>');
   return at < 0 ? html + extra : html.slice(0, at) + extra + html.slice(at);
@@ -48,8 +50,8 @@ export function renderCampaignEmail(input: RenderInput): { html: string; subject
   let html = input.html;
   if (!/\{\{\s*unsubscribe(url)?\s*\}\}/i.test(html)) html = beforeBodyEnd(html, FOOTER);
   html = renderMergeTags(html, data);
-  // Our own pictures (the logo) must load from the site this email's links point to
-  if (base !== SITE_URL) html = html.replaceAll(`${SITE_URL}/images/`, `${base}/images/`);
+  // Links and pictures of our own site follow this deployment: knowithcapital.com may still show the old website
+  html = html.replace(OWN_SITE, (_, start: string) => start + base);
 
   if (input.track) {
     html = html.replace(/(<a\b[^>]*?\bhref\s*=\s*)(?:"(https?:[^"]*)"|'(https?:[^']*)')/gi, (whole, start: string, dq?: string, sq?: string) => {

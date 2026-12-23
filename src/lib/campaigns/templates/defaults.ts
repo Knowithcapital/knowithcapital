@@ -45,6 +45,13 @@ const footer = `
   </div>
 `;
 
+// Letters that talk about investing carry the same notice as the website
+const riskNote = `
+  <div style="padding: 16px 40px; background: #f9fafb; color: #6b7280; font-size: 12px; line-height: 1.6; text-align: center;">
+    Knowith Capital is an AMFI registered mutual fund distributor. Mutual fund investments are subject to market risks. Read all scheme related documents carefully. This email is general information, not investment or tax advice.
+  </div>
+`;
+
 // Logo strip at the top of every default template (an absolute address, since email clients cannot read relative ones)
 const logoBand = `
   <div style="background: #0f2b4a; padding: 20px 40px; text-align: center;">
@@ -52,7 +59,7 @@ const logoBand = `
   </div>
 `;
 
-function wrap(content: string): string {
+function wrap(content: string, opts = { riskNote: true }): string {
   return `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>${baseStyle}</style></head>
@@ -61,6 +68,7 @@ function wrap(content: string): string {
 <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
 ${logoBand}
 ${content}
+${opts.riskNote ? riskNote : ''}
 ${footer}
 </div>
 </div>
@@ -68,227 +76,147 @@ ${footer}
 </html>`;
 }
 
+/** Coloured title area. The plain background colour is for inboxes that ignore gradients, such as Outlook. */
+const hero = (small: string, title: string) => `
+      <div style="background-color: #0f2b4a; background-image: linear-gradient(135deg, #1e3a5f 0%, #0f2b4a 100%); padding: 40px; text-align: center;">
+        <p style="color: #c5a55a; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; margin: 0 0 8px;">${small}</p>
+        <h1 style="color: #ffffff; font-size: 26px; line-height: 1.3; margin: 0;">${title}</h1>
+      </div>`;
+
+const button = (text: string, href: string) => `
+        <div style="text-align: center; margin: 32px 0;">
+          <a href="${href}" style="display: inline-block; background-color: #c5a55a; color: #0f2b4a; text-decoration: none; padding: 14px 40px; border-radius: 6px; font-weight: 600; font-size: 15px;">${text}</a>
+        </div>`;
+
+const link = (text: string, path: string) => `<a href="${SITE_URL}${path}" style="color: #8a6522; font-weight: 600;">${text}</a>`;
+
+/** A heading with a sentence or two under it. */
+const part = (title: string, text: string) => `
+        <h3 style="color: #1e3a5f; font-size: 17px; margin: 24px 0 6px;">${title}</h3>
+        <p style="margin: 0 0 16px;">${text}</p>`;
+
+const letter = (body: string) => `
+      <div style="padding: 40px; color: #374151; font-size: 15px; line-height: 1.7;">
+        <h2 style="color: #1e3a5f; font-size: 20px; margin-top: 0;">Dear {{firstName}},</h2>${body}
+        <p style="margin: 24px 0 0;">Warm regards,<br><strong>The Knowith Capital Team</strong></p>
+      </div>`;
+
+/** Opens the reader's email app with a reply to us, so sign-ups need no separate system. */
+const replyLink = (subject: string) => `mailto:{{supportEmail}}?subject=${encodeURIComponent(subject)}`;
+
+const details = (rows: [string, string][]) => `
+        <div style="background: #f9fafb; padding: 20px 24px; border-radius: 8px; border-left: 4px solid #c5a55a; margin: 24px 0;">
+${rows.map(([label, text]) => `          <p style="margin: 4px 0;"><strong style="color: #1e3a5f;">${label}:</strong> ${text}</p>`).join('\n')}
+        </div>`;
+
+// Every sentence below must be true of the website and the firm without editing. Only the event and
+// webinar letters have [Add ...] gaps, and the site refuses to send those until they are filled in.
 export const defaultTemplates: DefaultTemplate[] = [
   {
     name: 'Welcome Email',
     description: 'Welcome new clients to Knowith Capital',
     category: 'Welcome',
-    subject: 'Welcome to Knowith Capital, {{firstName}}!',
-    htmlContent: wrap(`
-      <div style="background: linear-gradient(135deg, #1e3a5f 0%, #0f2b4a 100%); padding: 48px 40px; text-align: center;">
-        <h1 style="color: #ffffff; font-size: 28px; margin: 0; font-weight: 700;">Welcome to Knowith Capital</h1>
-        <p style="color: #c5a55a; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; margin-top: 12px;">Premium Wealth Intelligence</p>
-      </div>
-      <div style="padding: 40px; color: #374151; font-size: 15px; line-height: 1.7;">
-        <h2 style="color: #1e3a5f; font-size: 22px; margin-top: 0;">Hello {{firstName}},</h2>
-        <p>Welcome to Knowith Capital. We're delighted to have you join our community of informed investors.</p>
-        <p>Your journey toward smarter financial decisions starts here. Our AI-powered platform provides:</p>
-        <ul style="padding-left: 20px; color: #4b5563;">
-          <li style="margin-bottom: 8px;">Personalized investment analysis</li>
-          <li style="margin-bottom: 8px;">AI-driven portfolio optimization</li>
-          <li style="margin-bottom: 8px;">Tax planning strategies</li>
-          <li style="margin-bottom: 8px;">Daily market intelligence</li>
-        </ul>
-        <div style="text-align: center; margin: 32px 0;">
-          <a href="#" style="display: inline-block; background: linear-gradient(135deg, #c5a55a 0%, #b8963e 100%); color: #ffffff; text-decoration: none; padding: 14px 40px; border-radius: 6px; font-weight: 600; font-size: 15px;">Get Started</a>
-        </div>
-        <p>If you have questions, our team is always here to help.</p>
-        <p style="margin-top: 24px;">Warm regards,<br><strong>The Knowith Capital Team</strong></p>
-      </div>
+    subject: 'Welcome to Knowith Capital, {{firstName}}',
+    htmlContent: wrap(`${hero('Knowith Capital', 'Welcome')}${letter(`
+        <p>Thank you for choosing Knowith Capital. We are glad to have you with us.</p>
+        <p>Our website is a good place to start:</p>
+        ${part('Client area', `Sign in with your email address and a 6-digit code. There is no password to remember. You will find research tools there, and your portfolio report once we have added it.`)}${part('Markets', `Compare mutual funds and ETFs, and see how stock markets around the world are doing, on our ${link('Markets page', '/market-concentration')}.`)}${part('Calculators', `Plan a SIP, a loan or your retirement with our free ${link('calculators', '/calculators')}.`)}${button('Sign in to your client area', `${SITE_URL}/login`)}
+        <p>Have a question? Just reply to this email.</p>`)}
     `),
   },
   {
     name: 'Newsletter',
-    description: 'Monthly newsletter with insights and updates',
+    description: 'Regular newsletter that points to the website',
     category: 'Newsletter',
-    subject: 'Knowith Capital Insights — {{currentDate}}',
-    htmlContent: wrap(`
-      <div style="background: linear-gradient(135deg, #1e3a5f 0%, #0f2b4a 100%); padding: 32px 40px; text-align: center;">
-        <h1 style="color: #ffffff; font-size: 24px; margin: 0;">Monthly Intelligence Brief</h1>
-        <p style="color: #c5a55a; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; margin-top: 8px;">{{currentDate}}</p>
-      </div>
-      <div style="padding: 40px; color: #374151; font-size: 15px; line-height: 1.7;">
-        <h2 style="color: #1e3a5f; margin-top: 0;">Dear {{firstName}},</h2>
-        <p>Here's your curated monthly digest of market insights and strategic updates from Knowith Capital.</p>
-        <div style="height: 1px; background: #e5e7eb; margin: 24px 0;"></div>
-        <h3 style="color: #1e3a5f;">📊 Market Highlights</h3>
-        <p>Key market movements and what they mean for your portfolio positioning.</p>
-        <div style="height: 1px; background: #e5e7eb; margin: 24px 0;"></div>
-        <h3 style="color: #1e3a5f;">💡 Featured Insight</h3>
-        <p>This month's deep-dive analysis from our research desk.</p>
-        <div style="height: 1px; background: #e5e7eb; margin: 24px 0;"></div>
-        <h3 style="color: #1e3a5f;">📈 What's Ahead</h3>
-        <p>Key events and dates to watch in the coming weeks.</p>
-        <div style="text-align: center; margin: 32px 0;">
-          <a href="#" style="display: inline-block; background: linear-gradient(135deg, #c5a55a 0%, #b8963e 100%); color: #ffffff; text-decoration: none; padding: 14px 40px; border-radius: 6px; font-weight: 600;">Read Full Report</a>
-        </div>
-      </div>
+    subject: 'Knowith Capital newsletter, {{currentDate}}',
+    htmlContent: wrap(`${hero('{{currentDate}}', 'Knowith Capital Newsletter')}${letter(`
+        <p>Here is what you can read and use on our website.</p>
+        ${part('Articles and reports', `Our newest articles, research reports and infographics are always at the top of the ${link('Insights page', '/insights')}.`)}${part('Company results', `The ${link('Quarterly Results Tracker', '/insights/quarterly-results')} shows how companies did in their latest results.`)}${part('Mutual funds and ETFs', `See returns, risk and costs side by side on the ${link('Markets page', '/market-concentration')}.`)}${button('Read the latest insights', `${SITE_URL}/insights`)}
+        <p>Is there a topic you would like us to write about? Reply to this email and tell us.</p>`)}
     `),
   },
   {
     name: 'Investment Update',
-    description: 'Periodic investment performance and strategy updates',
+    description: 'Friendly check-in that invites clients to review their plan',
     category: 'Investment',
-    subject: 'Your Investment Update — {{campaignName}}',
-    htmlContent: wrap(`
-      <div style="background: linear-gradient(135deg, #1e3a5f 0%, #0f2b4a 100%); padding: 32px 40px; text-align: center;">
-        <h1 style="color: #ffffff; font-size: 24px; margin: 0;">Investment Update</h1>
-        <p style="color: #c5a55a; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; margin-top: 8px;">Knowith Capital</p>
-      </div>
-      <div style="padding: 40px; color: #374151; font-size: 15px; line-height: 1.7;">
-        <h2 style="color: #1e3a5f; margin-top: 0;">Hello {{firstName}},</h2>
-        <p>Here's a summary of the latest investment landscape and strategic recommendations.</p>
-        <div style="text-align: center; margin: 24px 0;">
-          <div style="display: inline-block; text-align: center; padding: 16px 24px; background: #f0fdf4; border-radius: 8px; margin: 8px;">
-            <div style="font-size: 28px; font-weight: 700; color: #16a34a;">[Add return]</div>
-            <div style="font-size: 12px; color: #6b7280; text-transform: uppercase;">Portfolio Return</div>
-          </div>
-          <div style="display: inline-block; text-align: center; padding: 16px 24px; background: #f9fafb; border-radius: 8px; margin: 8px;">
-            <div style="font-size: 28px; font-weight: 700; color: #1e3a5f;">[Add score]</div>
-            <div style="font-size: 12px; color: #6b7280; text-transform: uppercase;">Health Score</div>
-          </div>
-        </div>
-        <p>Our analysts continue to monitor macro-economic indicators and adjust strategic positioning accordingly.</p>
-        <div style="text-align: center; margin: 32px 0;">
-          <a href="#" style="display: inline-block; background: linear-gradient(135deg, #c5a55a 0%, #b8963e 100%); color: #ffffff; text-decoration: none; padding: 14px 40px; border-radius: 6px; font-weight: 600;">View Full Analysis</a>
-        </div>
-      </div>
+    subject: 'Is your investment plan still right for you, {{firstName}}?',
+    htmlContent: wrap(`${hero('Investment update', 'Time for a quick check')}${letter(`
+        <p>Life changes, and an investment plan should keep up with it. Here are four simple questions to ask yourself:</p>
+        <ul style="padding-left: 20px; margin: 0 0 16px;">
+          <li style="margin-bottom: 8px;">Have my goals changed, such as a home, a child&rsquo;s education or retirement?</li>
+          <li style="margin-bottom: 8px;">Has my income changed, and should my SIP change with it?</li>
+          <li style="margin-bottom: 8px;">Do I have enough savings set aside for an emergency?</li>
+          <li style="margin-bottom: 8px;">Am I still comfortable with the ups and downs of my investments?</li>
+        </ul>
+        <p>If you are not sure about any of these, let us go through them together.</p>${button('Talk to us', `${SITE_URL}/contact`)}
+        <p>You can also reply to this email with a time that suits you.</p>`)}
     `),
   },
   {
     name: 'Market Intelligence',
-    description: 'Daily or weekly market intelligence briefing',
+    description: 'Invites readers to the live Markets page',
     category: 'Market',
-    subject: 'Market Intelligence Brief — {{currentDate}}',
-    htmlContent: wrap(`
-      <div style="background: linear-gradient(135deg, #1e3a5f 0%, #0f2b4a 100%); padding: 32px 40px; text-align: center;">
-        <h1 style="color: #ffffff; font-size: 24px; margin: 0;">🏛️ Market Intelligence</h1>
-        <p style="color: #c5a55a; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; margin-top: 8px;">{{currentDate}}</p>
-      </div>
-      <div style="padding: 40px; color: #374151; font-size: 15px; line-height: 1.7;">
-        <p>Dear {{firstName}},</p>
-        <p>Today's key market developments and their strategic implications:</p>
-        <div style="background: #f9fafb; padding: 20px; border-radius: 8px; border-left: 4px solid #c5a55a; margin: 20px 0;">
-          <strong style="color: #1e3a5f;">Top Story</strong>
-          <p style="margin: 8px 0 0;">Markets respond to central bank signals — what it means for your positioning.</p>
-        </div>
-        <p>Our sector analysis indicates shifting opportunities across technology, healthcare, and infrastructure.</p>
-        <div style="text-align: center; margin: 32px 0;">
-          <a href="#" style="display: inline-block; background: linear-gradient(135deg, #c5a55a 0%, #b8963e 100%); color: #ffffff; text-decoration: none; padding: 14px 40px; border-radius: 6px; font-weight: 600;">Full Market Report</a>
-        </div>
-      </div>
+    subject: 'Markets at a glance, {{currentDate}}',
+    htmlContent: wrap(`${hero('{{currentDate}}', 'Markets at a glance')}${letter(`
+        <p>Our Markets page is updated every morning. This is what you can see there today:</p>
+        ${part('Around the world', `The size of the stock market in 20 countries, its return over one year, and how much of it is held by its largest companies.`)}${part('Mutual funds in India', `Returns from 1 month to 10 years, SIP returns, risk and charges, for every regular growth plan in the category you choose.`)}${part('ETFs in India', `The same details for equity, gold, silver, debt and international ETFs.`)}${button('See the markets today', `${SITE_URL}/market-concentration`)}
+        <p>Would you like help understanding what you see? Reply to this email and we will explain it.</p>`)}
     `),
   },
   {
     name: 'Portfolio Review',
-    description: 'Periodic portfolio review notification',
+    description: 'Send after uploading reports in Admin, Portfolio Reports',
     category: 'Portfolio',
-    subject: 'Your Portfolio Review is Ready, {{firstName}}',
-    htmlContent: wrap(`
-      <div style="background: linear-gradient(135deg, #1e3a5f 0%, #0f2b4a 100%); padding: 32px 40px; text-align: center;">
-        <h1 style="color: #ffffff; font-size: 24px; margin: 0;">Portfolio Review</h1>
-        <p style="color: #c5a55a; font-size: 13px; letter-spacing: 2px; margin-top: 8px;">QUARTERLY ASSESSMENT</p>
-      </div>
-      <div style="padding: 40px; color: #374151; font-size: 15px; line-height: 1.7;">
-        <h2 style="color: #1e3a5f; margin-top: 0;">Hello {{firstName}},</h2>
-        <p>Your quarterly portfolio review has been prepared. Here's a quick snapshot:</p>
-        <div style="text-align: center; margin: 24px 0;">
-          <div style="display: inline-block; text-align: center; padding: 16px 24px; background: #f9fafb; border-radius: 8px; margin: 8px;">
-            <div style="font-size: 12px; color: #6b7280; text-transform: uppercase;">Diversification</div>
-            <div style="font-size: 28px; font-weight: 700; color: #1e3a5f;">[Add result]</div>
-          </div>
-          <div style="display: inline-block; text-align: center; padding: 16px 24px; background: #f9fafb; border-radius: 8px; margin: 8px;">
-            <div style="font-size: 12px; color: #6b7280; text-transform: uppercase;">Risk Level</div>
-            <div style="font-size: 28px; font-weight: 700; color: #f59e0b;">[Add level]</div>
-          </div>
-        </div>
-        <p>[Write your main points here]</p>
-        <div style="text-align: center; margin: 32px 0;">
-          <a href="#" style="display: inline-block; background: linear-gradient(135deg, #c5a55a 0%, #b8963e 100%); color: #ffffff; text-decoration: none; padding: 14px 40px; border-radius: 6px; font-weight: 600;">View Full Review</a>
-        </div>
-      </div>
+    subject: 'Your portfolio report is ready, {{firstName}}',
+    htmlContent: wrap(`${hero('Your portfolio', 'Your report is ready')}${letter(`
+        <p>Your latest portfolio report is ready in your private client area. Other clients cannot see it.</p>
+        <p><strong>How to open it:</strong></p>
+        <ol style="padding-left: 20px; margin: 0 0 16px;">
+          <li style="margin-bottom: 8px;">Click the button below.</li>
+          <li style="margin-bottom: 8px;">Choose <strong>Your portfolio</strong> and type this email address: {{email}}</li>
+          <li style="margin-bottom: 8px;">We will email you a 6-digit code. Type it on the website.</li>
+        </ol>${button('Open my report', `${SITE_URL}/login`)}
+        <p>Please do not share the code with anyone. If anything in the report is not clear, reply to this email and we will go through it with you.</p>`)}
     `),
   },
   {
     name: 'Tax Planning Reminder',
-    description: 'Tax planning season reminder with key dates',
+    description: 'Reminder before the 31 March deadline',
     category: 'Tax',
-    subject: 'Tax Planning Reminder — Action Required',
-    htmlContent: wrap(`
-      <div style="background: linear-gradient(135deg, #1e3a5f 0%, #0f2b4a 100%); padding: 32px 40px; text-align: center;">
-        <h1 style="color: #ffffff; font-size: 24px; margin: 0;">🏦 Tax Planning Reminder</h1>
-        <p style="color: #c5a55a; font-size: 13px; letter-spacing: 2px; margin-top: 8px;">ACT BEFORE THE DEADLINE</p>
-      </div>
-      <div style="padding: 40px; color: #374151; font-size: 15px; line-height: 1.7;">
-        <h2 style="color: #1e3a5f; margin-top: 0;">Dear {{firstName}},</h2>
-        <p>The tax planning season is upon us. Here are the key things you should review:</p>
-        <ul style="padding-left: 20px;">
-          <li style="margin-bottom: 12px;"><strong>80C Investments:</strong> Review your ELSS, PPF, and EPF contributions</li>
-          <li style="margin-bottom: 12px;"><strong>Health Insurance:</strong> Ensure 80D deductions are maximized</li>
-          <li style="margin-bottom: 12px;"><strong>NPS Contributions:</strong> Additional ₹50,000 deduction under 80CCD(1B)</li>
-          <li style="margin-bottom: 12px;"><strong>Regime Selection:</strong> Compare Old vs New regime for optimal savings</li>
+    subject: 'Tax planning reminder: 31 March is the last date',
+    htmlContent: wrap(`${hero('Before 31 March', 'Tax planning reminder')}${letter(`
+        <p>The tax year ends on <strong>31 March</strong>. If you use the <strong>old tax regime</strong>, investments and payments must be made by then to count for this year. Here is a short checklist:</p>
+        <ul style="padding-left: 20px; margin: 0 0 16px;">
+          <li style="margin-bottom: 10px;"><strong>Tax-saving investments:</strong> ELSS, PPF, EPF and life insurance, up to ₹1.5 lakh in total. This was Section 80C, and is Section 123 in the new Income Tax Act.</li>
+          <li style="margin-bottom: 10px;"><strong>Health insurance:</strong> premiums for yourself and your family. This was Section 80D, and is now Section 126.</li>
+          <li style="margin-bottom: 10px;"><strong>Old or new regime:</strong> most of these deductions are not available in the new regime. Compare both before you invest only to save tax.</li>
         </ul>
-        <div style="background: #fef3c7; padding: 16px 20px; border-radius: 8px; border-left: 4px solid #f59e0b; margin: 20px 0;">
-          <strong style="color: #92400e;">⏰ Important:</strong>
-          <p style="margin: 4px 0 0; color: #92400e;">Tax-saving investments must be completed before March 31st.</p>
-        </div>
-        <div style="text-align: center; margin: 32px 0;">
-          <a href="#" style="display: inline-block; background: linear-gradient(135deg, #c5a55a 0%, #b8963e 100%); color: #ffffff; text-decoration: none; padding: 14px 40px; border-radius: 6px; font-weight: 600;">Start Tax Planning</a>
-        </div>
-      </div>
+        <p>Please do not wait for the last week. Payments can take a few days to go through.</p>${button('Plan it with us', `${SITE_URL}/contact`)}
+        <p>Please check with your tax advisor what applies to you.</p>`)}
     `),
   },
   {
     name: 'Event Invitation',
-    description: 'Invitation to exclusive events and seminars',
+    description: 'Invitation to an event. Fill in the name, date and place',
     category: 'Event',
-    subject: "You're Invited — Exclusive Event by Knowith Capital",
-    htmlContent: wrap(`
-      <div style="background: linear-gradient(135deg, #1e3a5f 0%, #0f2b4a 100%); padding: 48px 40px; text-align: center;">
-        <p style="color: #c5a55a; font-size: 13px; letter-spacing: 3px; text-transform: uppercase; margin: 0 0 12px;">You're Invited</p>
-        <h1 style="color: #ffffff; font-size: 28px; margin: 0;">Exclusive Investor Event</h1>
-      </div>
-      <div style="padding: 40px; color: #374151; font-size: 15px; line-height: 1.7;">
-        <p>Dear {{firstName}},</p>
-        <p>We're pleased to invite you to an exclusive event hosted by Knowith Capital.</p>
-        <div style="background: #f9fafb; padding: 24px; border-radius: 8px; margin: 24px 0; text-align: center;">
-          <p style="margin: 0; font-size: 13px; color: #6b7280; text-transform: uppercase; letter-spacing: 1px;">Event Details</p>
-          <p style="margin: 12px 0 4px; font-size: 18px; font-weight: 600; color: #1e3a5f;">[Add event title]</p>
-          <p style="margin: 4px 0; color: #4b5563;">📅 [Add date and time]</p>
-          <p style="margin: 4px 0; color: #4b5563;">📍 [Add place or online link]</p>
-        </div>
-        <div style="text-align: center; margin: 32px 0;">
-          <a href="#" style="display: inline-block; background: linear-gradient(135deg, #c5a55a 0%, #b8963e 100%); color: #ffffff; text-decoration: none; padding: 14px 40px; border-radius: 6px; font-weight: 600;">RSVP Now</a>
-        </div>
-        <p style="text-align: center; color: #9ca3af; font-size: 13px;">Seats are limited. Register early to secure your spot.</p>
-      </div>
+    subject: 'You are invited: an event by Knowith Capital',
+    htmlContent: wrap(`${hero('You are invited', 'Join us at our next event')}${letter(`
+        <p>We would be happy to have you with us at our next event for investors.</p>
+        ${details([['Event', '[Add event name]'], ['Date and time', '[Add date and time]'], ['Place', '[Add place]']])}
+        <p>Come with your questions. Our team will be there to meet you.</p>${button('Yes, I will come', replyLink('I will come to the event'))}
+        <p>The button opens an email to us. Just press send, and tell us if you are bringing someone.</p>`)}
     `),
   },
   {
     name: 'Webinar',
-    description: 'Webinar registration invitation',
+    description: 'Invitation to a free online session. Fill in the topic, date and joining link',
     category: 'Webinar',
-    subject: 'Free Webinar: Smart Investing in {{currentYear}}',
-    htmlContent: wrap(`
-      <div style="background: linear-gradient(135deg, #1e3a5f 0%, #0f2b4a 100%); padding: 40px; text-align: center;">
-        <p style="color: #c5a55a; font-size: 13px; letter-spacing: 3px; text-transform: uppercase; margin: 0 0 8px;">Free Webinar</p>
-        <h1 style="color: #ffffff; font-size: 26px; margin: 0;">Smart Investing in {{currentYear}}</h1>
-        <p style="color: #d1d5db; margin-top: 12px; font-size: 14px;">Learn strategies from our expert analysts</p>
-      </div>
-      <div style="padding: 40px; color: #374151; font-size: 15px; line-height: 1.7;">
-        <p>Hello {{firstName}},</p>
-        <p>Join our upcoming webinar where our senior analysts share actionable insights on building wealth intelligently.</p>
-        <h3 style="color: #1e3a5f;">What You'll Learn:</h3>
-        <ul style="padding-left: 20px;">
-          <li style="margin-bottom: 8px;">Market outlook and sector opportunities</li>
-          <li style="margin-bottom: 8px;">Portfolio construction best practices</li>
-          <li style="margin-bottom: 8px;">Risk management in volatile markets</li>
-          <li style="margin-bottom: 8px;">Live Q&A with our research team</li>
-        </ul>
-        <div style="text-align: center; margin: 32px 0;">
-          <a href="#" style="display: inline-block; background: linear-gradient(135deg, #c5a55a 0%, #b8963e 100%); color: #ffffff; text-decoration: none; padding: 14px 40px; border-radius: 6px; font-weight: 600;">Register Free</a>
-        </div>
-      </div>
+    subject: 'You are invited: a free webinar by Knowith Capital',
+    htmlContent: wrap(`${hero('Free webinar', 'Learn with us online')}${letter(`
+        <p>Join us for a free online session. You can take part from home, on your phone or computer.</p>
+        ${details([['Topic', '[Add topic]'], ['Date and time', '[Add date and time]'], ['Speaker', '[Add speaker]']])}
+        <p>There will be time for your questions at the end.</p>${button('Save my place', replyLink('Please save my place in the webinar'))}
+        <p>The button opens an email to us. Just press send, and we will reply with the link to join.</p>`)}
     `),
   },
   {
@@ -310,33 +238,17 @@ export const defaultTemplates: DefaultTemplate[] = [
         <p style="color: #6b7280; font-size: 14px;">Here's to a prosperous {{currentYear}}!</p>
         <p style="margin-top: 24px;"><strong>The Knowith Capital Team</strong></p>
       </div>
-    `),
+    `, { riskNote: false }),
   },
   {
     name: 'Product Launch',
-    description: 'New product or feature announcement',
+    description: 'Announces the new website. Change the words to announce something else',
     category: 'Product',
-    subject: 'Introducing Our Latest Innovation — {{campaignName}}',
-    htmlContent: wrap(`
-      <div style="background: linear-gradient(135deg, #1e3a5f 0%, #0f2b4a 100%); padding: 40px; text-align: center;">
-        <p style="color: #c5a55a; font-size: 13px; letter-spacing: 3px; text-transform: uppercase; margin: 0 0 8px;">Now Available</p>
-        <h1 style="color: #ffffff; font-size: 28px; margin: 0;">Something New from<br>Knowith Capital</h1>
-      </div>
-      <div style="padding: 40px; color: #374151; font-size: 15px; line-height: 1.7;">
-        <p>Dear {{firstName}},</p>
-        <p>We're excited to announce the launch of our latest innovation — designed to elevate your investment experience.</p>
-        <div style="background: #f0f9ff; padding: 24px; border-radius: 8px; margin: 24px 0;">
-          <h3 style="color: #1e3a5f; margin-top: 0;">Key Highlights</h3>
-          <ul style="padding-left: 20px; color: #1e40af;">
-            <li style="margin-bottom: 8px;">AI-powered insights at your fingertips</li>
-            <li style="margin-bottom: 8px;">Real-time portfolio tracking</li>
-            <li style="margin-bottom: 8px;">Personalized recommendations</li>
-          </ul>
-        </div>
-        <div style="text-align: center; margin: 32px 0;">
-          <a href="#" style="display: inline-block; background: linear-gradient(135deg, #c5a55a 0%, #b8963e 100%); color: #ffffff; text-decoration: none; padding: 14px 40px; border-radius: 6px; font-weight: 600;">Explore Now</a>
-        </div>
-      </div>
+    subject: 'Our new website is ready for you',
+    htmlContent: wrap(`${hero('Now online', 'Our new website is here')}${letter(`
+        <p>We have built a new website to make investing easier to understand. Here is what you will find:</p>
+        ${part('Markets', `Mutual funds, ETFs and 20 stock markets around the world, on ${link('one page', '/market-concentration')}.`)}${part('Calculators', `Free ${link('calculators', '/calculators')} for SIPs, loans, regular withdrawals and early retirement.`)}${part('Insights', `${link('Articles, reports and infographics', '/insights')} from our team.`)}${part('Your client area', `Research tools and your portfolio report, after you ${link('sign in', '/login')} with your email address.`)}${button('Visit the website', SITE_URL)}
+        <p>Tell us what you think. Just reply to this email.</p>`)}
     `),
   },
 ];
