@@ -65,7 +65,8 @@ Last updated: 23 December 2026.
 
 - [x] **Email campaign tool repaired** (24 Dec): unsubscribe, view in browser, test email, scheduling, pause and stop, open and click counts, names in the subject line, reply-to, and copying clients into the Audience. Checked against a test database with a stand-in for Brevo; no real email was sent.
 - [ ] **Check the campaign tool on the live site after deploying:** send a test email and a one-person campaign to yourself, click Unsubscribe, then schedule one and see that it goes out. Scheduling needs `CRON_SECRET` on Vercel and uses Vercel Schedules (in beta; see Observability, then Schedules).
-- [ ] **Replace the dead buttons and sample figures in nine of the ten ready-made email templates** in the live database (Festival Greeting is fine). The site refuses to send them until this is done.
+- [x] **Nine ready-made email letters rewritten** (24 Dec): working buttons, no made-up figures, only true statements, and the mutual fund risk notice. Event Invitation and Webinar still ask for the date and details each time.
+- [ ] **Abhinav to read and approve the wording of the ten letters**, above all the tax letter, before the first campaign.
 - [ ] **Decide on the Brevo plan.** Free is 300 emails a day, shared with sign-in codes. Campaigns stop at 250 a day (`CAMPAIGN_DAILY_LIMIT` changes this).
 
 ### Content that depends on the live domain

@@ -374,7 +374,20 @@ Client Access and Audience are two different lists. Your clients are not in Audi
 ### Email Templates: your ready-made letters
 Ten designs are already there, including Welcome Email, Newsletter, Portfolio Review, Tax Planning Reminder, Event Invitation and Festival Greeting.
 
-> **Change the ready-made letters before you use them.** Only **Festival Greeting** is ready to send. The other nine have a button that does not open anything yet, and some have sample figures (such as "+12.4%" or "Health Score 85"). The website refuses to send a letter that still has these, and tells you exactly what to change.
+| Letter | When to use it | Before you send |
+|---|---|---|
+| **Welcome Email** | A new client joins | Ready to send |
+| **Newsletter** | Your regular update | Ready to send. Add your own news if you like |
+| **Investment Update** | Invite clients to review their plan with you | Ready to send |
+| **Market Intelligence** | Invite people to the Markets page | Ready to send |
+| **Portfolio Review** | After you upload reports in **Portfolio Reports** | Ready to send. Choose only the people whose report you uploaded |
+| **Tax Planning Reminder** | January to March | Ready to send. Check that the tax rules have not changed |
+| **Event Invitation** | An event | Fill in the event name, date and place |
+| **Webinar** | An online session | Fill in the topic, date and speaker |
+| **Festival Greeting** | Festivals | Ready to send |
+| **Product Launch** | Announces your new website | Ready to send, or change the words to announce something else |
+
+The event and webinar letters have gaps marked **[Add ...]**. The website refuses to send them until you fill these in. When someone clicks the button in these two letters, it opens an email to you, so you can count who is coming.
 
 **Change a ready-made letter:**
 1. Click the pencil on the template.
@@ -400,7 +413,7 @@ If you do not know someone's first name, the email says "Investor" instead. An *
 
 **Step 1. Prepare it**
 1. Click **New Campaign**. Click **Next Step** after each page.
-2. **Campaign Details:** give it a name. It is mainly for you, but a few ready-made letters show it in their subject line. Write a subject line, or leave it empty to use the template's own. **Replies go to** is the inbox where answers arrive.
+2. **Campaign Details:** give it a name. Only you see this. Write a subject line, or leave it empty to use the template's own. **Replies go to** is the inbox where answers arrive.
 3. **Choose Template:** click the design you want.
 4. **Select Recipients:** tick the people, or tick the box at the top to choose everyone. If you search first, that box chooses only the people you see.
 5. **Preview:** read the email carefully. A yellow box lists anything that must be changed before it can be sent.

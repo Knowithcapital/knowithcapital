@@ -42,7 +42,7 @@ Everything you see comes from one of four places:
 - **ARN:** the website shows ARN-46498. Please confirm it is correct.
 - **Products:** the SIF, AIF, Gift City and PMS lists are empty.
 - **Forms:** no forms have been uploaded.
-- **Email letters:** nine of the ten ready-made letters have buttons that open nothing, and some have sample figures. Please change them before sending (guide 08, section 14).
+- **Email letters:** the ten ready-made letters have new wording. Please read them once before you use them (guide 08, section 14).
 - **LinkedIn and X:** the links at the bottom of the website do not go anywhere yet. Please send us the addresses.
 - **Tax tool:** it still uses the 2024-25 tax rates (guide 07).
 
