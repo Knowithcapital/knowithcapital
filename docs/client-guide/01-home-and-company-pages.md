@@ -1,57 +1,58 @@
 # 01 — Home and company pages
 
-Covers: **Home**, **Approach** (`/approach`), **Services** (`/services`), **About** (`/about`), **Why Choose Us** (`/why-choose-us`), and the **footer** and **top menu** shown on every page.
+This guide covers the Home page, Approach, Services, About, Why Choose Us, and the menu and footer that appear on every page.
 
-## The top menu and ticker bar
+## The top of every page
 
-**What visitors see:** the logo, the links (Approach, Services, Calculators, Quiz, Markets, Insights, Contact), the buttons Grid, Login and Book a Consultation, and under them a moving strip of live prices.
+**The menu** has links to Approach, Services, Calculators, Quiz, Markets, Insights and Contact. It also has the buttons Grid, Login and Book a Consultation. **Grid** opens your separate website, grid.knowithcapital.com.
 
-**The ticker strip [automatic]**
-- Shows: Sensex, Nifty 50, Bank Nifty, USD/INR, Nasdaq, S&P 500, Bitcoin and Ethereum, each with its change since the previous close.
-- Source: Yahoo Finance (a free, unofficial feed). Indian prices are typically about 15 minutes delayed, so the strip is a market-mood indicator, not a trading screen.
-- How it works: each visitor's browser asks our server for the prices every minute, and the server asks Yahoo. The server keeps a copy for about a minute.
-- Stored: nowhere. Prices are not saved.
-- If Yahoo is down, the strip hides itself.
-- The Grid button opens `grid.knowithcapital.com` in a new tab. The links and buttons are set in the code **[developer]**.
+**The moving price strip** shows Sensex, Nifty 50, Bank Nifty, USD/INR, Nasdaq, S&P 500, Bitcoin and Ethereum.
+- Prices come from Yahoo Finance and refresh every minute.
+- Indian prices are usually about 15 minutes late, so the strip shows the mood of the market. It is not for trading.
+- If Yahoo is not working, the strip hides itself.
 
-## Home page
+## The home page, from top to bottom
 
-| Section | What it shows | Where it comes from |
+| Part | What it shows | Who can change it |
 |---|---|---|
-| **Hero** | Headline, short text, the three figures (assets under management, years of experience, families served), the "Investors are asking" box | Headline and figures are typed into the code **[developer]**; the questions come from the database **[admin]** |
-| **Investors are asking** | Questions that open to show an answer, plus a "book a consultation" link. The box scrolls when there are many | Admin → FAQs. Until you save your own, six starter questions show |
-| **Trust bar** | Registration and affiliation lines under the hero | Typed into the code **[developer]** |
-| **Approach** | A short summary of how Knowith works | Typed into the code **[developer]** |
-| **Services and testimonials** | Service cards and a rotating set of client quotes | Typed into the code **[developer]** |
-| **Products** | A short list of what you offer | Typed into the code **[developer]** |
-| **Calculator** | A small SIP calculator | Runs in the visitor's browser; nothing is saved |
-| **Insights and Perspectives** | The three newest published insights, with picture, title and summary | Database **[admin]**: Admin → Insights. The section hides itself if nothing is published |
-| **Contact** | Address, phone, email and the enquiry form | Contact details are typed into the code **[developer]**; the form is explained in guide 06 |
+| Top section | Headline and three figures: assets managed, years of experience, families served | Developer |
+| Investors are asking | Common questions and answers | **You**, in Admin → FAQs |
+| Trust bar | Your registrations and partners | Developer |
+| Approach, services, products | Short summaries | Developer |
+| Testimonials | Client quotes | Developer |
+| Calculator | A small SIP calculator | Developer |
+| Insights and Perspectives | Your three newest articles | **You**, in Admin → Insights |
+| Contact | Address, phone, email and enquiry form | Developer |
 
-### Logic worth knowing
-- **FAQ box:** questions appear in the order set in the admin panel. Hidden questions do not show. A "book a consultation" link is added to every answer automatically.
-- **Insights section:** newest first by publish date. Click through opens the full article.
-- **Calculator:** the SIP formula is in guide 05.
-
-### Things still showing placeholder text (please give us the real details)
-- Assets under management ("₹250Cr+ … Placeholder"), years of experience, families served.
-- Trust bar: "SEBI Reg. Placeholder", "BSE Star MF Partner", "ISO 9001:2015". Please confirm which are true; we will remove any that are not. The AMFI line and the footer disclaimer now show **ARN-46498** (taken from your results tracker and market-cycle pages). Please confirm it is the number to display; it is set in one place, so changing it is a one-line edit.
-- Phone number (+91 98765 43210), email (info@knowithcapital.demo) and the WhatsApp button number. All three look fake.
-- Testimonials are generic. Please confirm they are real, with permission to publish, or tell us to remove them.
+If no article is published, the Insights part hides itself.
 
 ## Approach, Services, About and Why Choose Us
 
-- **What they show:** the philosophy, the three pillars (core, consistent, contrarian), quantitative and qualitative method, the services list and the reasons to choose Knowith.
-- **Where it comes from:** all of the wording is typed into the code **[developer]**. To change a sentence, send us the new text.
-- **Stored:** nothing about visitors is stored by these pages.
-- **Logic:** none. They are static pages.
+These pages have fixed text and pictures. To change a sentence, send the new wording to your developer. These pages do not store anything about visitors.
 
-## The footer
+## The bottom of every page (footer)
 
-- **Shows:** logo, a short description, links (Services, Company, Legal, Forms), the regulatory disclaimer and copyright.
-- **Where it comes from:** typed into the code **[developer]**; the ARN is set in one place.
-- **Legal pages:** Privacy Policy, Terms of Service and Disclosures each have their own page. **You write the text yourself** in Admin → Legal Pages (until then visitors see "This page is being finalised").
-- **Forms:** the footer links to a Forms page (KYC, transfer, transmission and transaction forms). **You upload the forms** in Admin → Forms and can replace or hide them at any time.
+- **Forms** opens the page where clients download forms. **You** add them in Admin → Forms.
+- **Privacy Policy, Terms of Service and Disclosures** open your legal pages. **You** change the wording in Admin → Legal Pages.
+- The disclaimer and ARN are changed by your developer.
 
-### Legal text
-You sent three documents (Terms of service, Privacy policy, Disclaimer). They are written for **FundzBazar / Prudent Corporate Advisory Services**, mention Prudent's ARN and describe collecting PAN, date of birth and bank details, which this website does not do. We will not publish them unchanged. We need either Knowith-specific versions or a clear statement that they apply to the FundzBazar platform, plus a short notice for this website.
+## Phone and WhatsApp
+
+One number is used everywhere: **+91 95097 58200**. It is on the Home page, the Contact page and the WhatsApp button.
+
+## Please confirm these before launch
+
+| What | What we need from you |
+|---|---|
+| Assets managed, years of experience, families served | The real figures |
+| "SEBI Reg. Placeholder", "BSE Star MF Partner", "ISO 9001:2015" | Which of these are true. We will remove the others |
+| ARN-46498 | Is this the correct number to show? |
+| Email `info@knowithcapital.demo` | Your real email address |
+| Testimonials | Are they real, and do you have permission to use them? |
+| LinkedIn and X links | The correct addresses, or tell us to remove them |
+
+## Your legal pages need new wording
+
+The three legal pages show the documents you sent us. They were written for **Prudent / FundzBazar**, not for Knowith Capital. They use Prudent's name and ARN, and say that personal details such as PAN and date of birth are collected. **This website does not ask for those when someone signs in.**
+
+A client reading them could be confused. Please ask your adviser for wording written for Knowith Capital, then paste it in Admin → Legal Pages.

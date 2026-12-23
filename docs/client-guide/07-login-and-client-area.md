@@ -1,62 +1,69 @@
-# 07 — Login and the client area
+# 07 — Login and client area
 
-Covers the **Login** page (`/login`), the **research tools** and **Your portfolio** that registered clients use after signing in.
+This guide explains the Login page and what your clients can use after they sign in.
 
-## The login page: three boxes
+## The Login page has three boxes
 
-| Box | For | What it does |
+| Box | Who it is for | What it does |
 |---|---|---|
-| **01 Existing client** | People who already invest with you | A button to the **FundzBazar** client login (FundzBazar holds the investments and transactions, not this website) |
-| **02 New to Knowith?** | New investors | A button to open a free account on FundzBazar, a QR code to download the FundzBazar mobile app, and a link to book a consultation |
-| **03 Research, tools & your portfolio** | Registered clients | Sign in with an emailed code, then choose **Research & tools** or **Your portfolio** |
+| 01 | People who already invest with you | Opens FundzBazar, where their investments are held |
+| 02 | New investors | Opens FundzBazar to create an account, or to download its app using the QR code |
+| 03 | Your approved clients | Signs them in to this website for research tools and their report |
 
-**The links and QR codes** are typed into the website's settings **[developer]**. The existing-client button still points to the account-opening link until you confirm the exact FundzBazar sign-in address.
+## How a client signs in (box 03)
 
-## Signing in with an email code (box 03)
+You can copy these steps and send them to your clients **after the new website has moved to www.knowithcapital.com**. Until then, that address opens the old website.
 
-1. The client enters their email.
-2. **Only emails on your approved list can sign in.** The list is managed in **Admin → Client Access**. If the email is not on it, no code is sent.
-3. The website emails a **6-digit code** (sent through the Brevo email service). The code works for **10 minutes** and only once.
-4. The client types the code and is signed in. **There is no password.** The sign-in lasts 30 days on that device.
+1. Go to www.knowithcapital.com and click **Login**.
+2. Go to **Research, tools & your portfolio**.
+3. Choose **Research & tools** or **Your portfolio**.
+4. Type your email and click **Email me a code**.
+5. Open your email, find the 6-digit code and type it on the website.
 
-**Protection:** a client can ask for three codes per hour; after a couple of wrong codes sign-in is locked for an hour; and the number of attempts per network is limited. Suspending a client in Client Access stops them immediately, even if they are signed in.
+There is no password to remember.
 
-**What is stored about a client [database]:** name, email, whether they are active, and when they last signed in. Codes are stored only in scrambled (hashed) form and expire. Nothing else.
+**Good to know**
+- Only emails on your **Client Access** list can sign in.
+- Each code works for 10 minutes, and only once.
+- A client can ask for 3 codes in an hour.
+- After more than 2 wrong codes, that email is locked for 1 hour.
+- They stay signed in on that device for 30 days, unless they sign out.
+- If you suspend a client, they lose access immediately.
 
-## Research tools (after sign-in) [AI]
+## The research tools
+
+After signing in, clients can use these tools. They chat with the AI, answer a few questions, and get a result.
 
 | Tool | What the client gets |
 |---|---|
-| **Investment Advisor** | A guided conversation that ends in a written investment plan |
-| **Financial Health** | A financial-health review from their income, expenses and goals |
-| **Portfolio Analyzer** | A review of the portfolio they describe, with rebalancing ideas |
-| **SIP Goal Planner** | Whether a goal is feasible and a suggested approach |
-| **Tax Advisor** | A comparison of old and new tax regimes with planning ideas |
-| **Market News** | A market briefing built from recent news headlines (Google News) summarised by the AI |
+| Investment Advisor | An investment plan based on their goals |
+| Financial Health | A check of their income, spending and savings |
+| Portfolio Analyzer | A review of the investments they describe |
+| SIP Calculator | Whether their goal is possible, and how much to invest |
+| Tax Advisor | A comparison of the old and new tax systems |
+| Market News | A short summary of recent market news |
 
-**How they work:** the client chats; the AI (Google Gemini) asks for details step by step, then a report is generated. Calculations come from our own formulas where numbers are needed, and the AI writes the explanation.
+**Please tell your clients two things:**
+- What they type is saved, and you can read it in **Admin → Chat Logs**.
+- They should not type PAN, bank details or passwords.
 
-**Where it is stored:** each conversation is saved in the website database tied to the signed-in client: the messages, the details collected (for example age, income, goals) and the generated report. It also records the AI usage and cost for that conversation.
+> **The Tax Advisor still uses the 2024-25 tax rates.** Please tell clients not to depend on it until your developer updates it.
 
-**Who can see it:** only you, in **Admin → Chat Logs**, where you can search and open any conversation. Clients do not see other clients' conversations. **Please tell clients that what they type is saved**, or tell us if you would prefer to stop saving it.
+The tools give general guidance. They do not replace your advice.
 
-**Cautions**
-- The tools are AI-assisted guidance, not advice. Each report carries a disclaimer.
-- The **Tax Advisor currently uses the 2024-25 tax slabs**. These need updating to the current year before the tool is promoted. Please tell us whether to pause it until then.
+## My Portfolio: the client's monthly report
 
-## Your portfolio (the client's monthly report)
+**What the client sees:** their latest report. They can read it on the page, click **Open in new tab**, or click **Download PDF**. If you have not uploaded one, they see "Your report is not ready yet".
 
-**What the client sees:** after signing in and choosing **Your portfolio**, a **My Portfolio** page opens in the side menu. It shows their latest monthly portfolio report as a PDF: they can read it on the page, open it in a new tab, or **download** it whenever they want. The page shows the "as on" date, the file name and size. If there is nothing yet, a friendly "not ready yet" message.
+**How it gets there:** you upload a PDF in Admin → Portfolio Reports. The steps are in [guide 08](08-admin-panel-guide.md), section 4.
 
-**How it works**
-1. You prepare the monthly report as a **PDF** (for example the "Investment Snapshot" report).
-2. In **Admin → Portfolio Reports** you upload it for the client. You can choose many PDFs at once; the client and the "as on" date are filled in from the file name when it contains them, and you can correct them.
-3. Each client has **one** report. **When you upload a new one, the previous one is replaced and its file is deleted automatically.** Only the latest is ever kept.
-4. When that client signs in, they see their report. Nobody else can open it.
+**Good to know**
+- Each client sees only their own report.
+- There is one report at a time. A new one replaces the old one.
+- Each PDF can be up to **60 MB**.
+- Clients are not told automatically. Please let them know when a new report is ready.
+- On a phone, it is easier to use **Open in new tab** or **Download PDF**.
 
-**Where it is stored:** the PDF is kept in **private file storage** (Cloudflare R2) that has no public address. The website database keeps only a small record: which client, the file name and size, the "as on" date and when it was uploaded. The website streams the PDF to the client only after it has checked who is signed in; the storage address itself is never shown to the client.
+## What we keep about each client
 
-**Limits**
-- Each PDF can be up to **10 MB** on the current storage plan. Bigger reports (the sample is about 15 MB) need to be compressed first, or the storage plan upgraded. The admin page tells you if a file is too large.
-- If a client is suspended or removed in Client Access, they lose access immediately. Removing a client also deletes their PDF.
-- Phones sometimes cannot show a PDF inside a page, so the page always offers **Open in new tab** and **Download PDF** buttons.
+Name, email, whether they are approved, and when they last signed in. We also keep their report and their chats with the tools. More details are in [guide 09](09-where-your-data-lives.md).

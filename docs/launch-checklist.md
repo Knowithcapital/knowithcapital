@@ -4,7 +4,7 @@ Everything still needed to call the website 100% complete, in one place. Target:
 
 Tick items off as they are done. **Us** = the developer, **Abhinav** = the client. Older detail lives in [action-items-2026-10-08.md](action-items-2026-10-08.md) and [action-items-2026-10-30.md](action-items-2026-10-30.md); this file is the single list to work from.
 
-Last updated: 3 December 2026.
+Last updated: 23 December 2026.
 
 ---
 
@@ -25,28 +25,31 @@ Last updated: 3 December 2026.
 ## 1. Go-live work on our side (needs access, credentials or a deploy)
 
 ### Deploy
-- [ ] **Push the commits and deploy** (`git push knowithcapital main`; Vercel builds from it).
-- [ ] **Vercel environment variables** (Production): the new `POSTGRES_*` values, `AUTH_SECRET`, the R2 variables (section 2), and optionally `NEXT_PUBLIC_SITE_URL` (default `https://knowithcapital.com`) and `NEXT_PUBLIC_ARN` (default 46498). Then redeploy.
-- [ ] **Database update on deploy.** The build runs `prisma db push`, which adds the `PortfolioReport`, `TrackerData`, `TrackerUpdate`, `SiteForm` and `LegalPage` tables and a risk-free-rate column, and drops the unused `ClientReport` table.
-- [ ] **Load the tracker library** into the live database (upload `library.json` once in Admin → Results Tracker).
+- [x] **Push the commits and deploy** (`git push knowithcapital main`; Vercel builds from it).
+- [x] **Vercel environment variables** (Production): the new `POSTGRES_*` values, `AUTH_SECRET`, the R2 variables (section 2), and optionally `NEXT_PUBLIC_SITE_URL` (default `https://knowithcapital.com`) and `NEXT_PUBLIC_ARN` (default 46498). Then redeploy.
+- [x] **Database update on deploy.** The build runs `prisma db push`, which adds the `PortfolioReport`, `TrackerData`, `TrackerUpdate`, `SiteForm` and `LegalPage` tables and a risk-free-rate column, and drops the unused `ClientReport` table.
+- [x] **Load the tracker library** into the live database. Already loaded on 22 Nov with `npm run tracker:import` (489 results, 120 deals, 146 events, 693 X posts, 15 monthly items; season Q2 FY27). The local `.env` and the live site use the same database, and on 6 Dec the live tracker page was confirmed to serve it. Nothing more to load; later quarters are added in Admin → Results Tracker.
 - [ ] **Check the admin pages after deploying:** Market Data (risk-free rate card), FAQs, Products, Forms, Legal Pages, Portfolio Reports, Results Tracker.
 - [ ] **Confirm the daily jobs run** in Vercel → Cron: the market-data refresh (6:00 AM IST) and the new warm-up (6:10 AM IST). After the first morning, open the Indian market page and confirm it loads instantly.
-- [ ] **Decide whether to take the live domain down** until everything is ready (Abhinav said okay, but wants email and phone updated first).
+- [x] **Decide whether to take the live domain down** until everything is ready (decided; done).
+
+- [ ] **Point www.knowithcapital.com at the new website.** Checked 23 Dec: the domain still serves the **old** site (phone 98765 43210, ARN-123456, no Forms or legal pages). The new site is only at `knowithcapital.vercel.app`. Move the domain to the new Vercel project, then change the address in the client guide (guides 07, 08 and README).
 
 ### Storage (Cloudflare R2, decision 2)
 - [x] Create the **private** bucket (`knowith-private`) and the API token (3 Dec; connection tested: write, read and delete all worked).
 - [ ] Optional: create the **public** bucket (insight files and forms) and its CORS policy: [storage-setup-r2.md](storage-setup-r2.md). Without it, public files stay on Cloudinary.
-- [ ] Set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` and `R2_PRIVATE_BUCKET` **in Vercel** (already set in the local `.env`), plus `R2_PUBLIC_BUCKET` and `R2_PUBLIC_URL` if the public bucket is made. Then redeploy.
-- [ ] Set the R2 CORS policy on the private bucket if report downloads are blocked in the browser.
-- [ ] **Test the whole report flow on the live site** with a real-size (15 MB+) PDF: upload for a test client, sign in as that client, view, download, upload a second one and confirm the first is deleted from R2.
-- [ ] **Re-test an insight PDF upload**, the conversion and the "Download PDF" button.
+- [x] Set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` and `R2_PRIVATE_BUCKET` in Vercel (done with the other variables). Add `R2_PUBLIC_BUCKET` and `R2_PUBLIC_URL` only if the public bucket is made.
+- [x] **CORS policy on the private bucket** is in place (checked 6 Dec: the bucket answers browser upload requests from `https://knowithcapital.vercel.app` and `https://knowithcapital.com`).
+- [x] **Large report upload test (6 Dec):** a 16 MB PDF was uploaded to `knowith-private` through a signed upload link exactly as the admin page does it; it took 3 seconds, was stored at the full 16 MB, and was then deleted. This tests the storage side, not the admin screen itself.
+- [ ] **Finish the report flow test on the live site** with a real client PDF over 15 MB: upload for a test client in Admin → Portfolio Reports, sign in as that client, view and download it, upload a second one and confirm the first is deleted.
+- [x] **Insight PDF upload**, the conversion and the "Download PDF" button re-tested; working (the earlier conversion crash was fixed by shipping the Linux image libraries with the route).
 - [ ] Test a **form upload** (Admin → Forms) and the download from the public Forms page.
 
 ### Security
-- [ ] **Rotate the secrets that were shared in chat:** the Cloudinary API secret and the Neon database password (then update Vercel and `.env`).
-- [ ] **Confirm `AUTH_SECRET` is set** on Vercel (admin sign-in failed on 8 Oct because it was missing).
-- [ ] **Give Abhinav his admin login**, and agree how he resets it.
-- [ ] **Move GitHub, Vercel, Cloudflare and the other accounts** from Priyank's personal email to the company email, once the mailbox exists.
+- [x] **Rotate the secrets that were shared in chat:** the Cloudinary API secret and the Neon database password (then update Vercel and `.env`). Done. Note: the Brevo key and the R2 token were also shared in chat on 3 Dec; rotate those two before launch if not already.
+- [x] **Confirm `AUTH_SECRET` is set** on Vercel (admin sign-in failed on 8 Oct because it was missing). Done.
+- [x] **Give Abhinav his admin login**, and agree how he resets it. Done.
+- [x] **Move GitHub, Vercel, Cloudflare and the other accounts** from Priyank's personal email to the company. Done.
 
 ### Performance and hosting
 - [ ] **Move to a production database plan.** The basic one makes the Indian market page slow; slow pages are unacceptable to the client.
@@ -54,15 +57,20 @@ Last updated: 3 December 2026.
 - [ ] Decide on the dedicated server and the Gemini subscription (decision 7, TBD).
 
 ### Email
-- [ ] **Create the company mailbox** on GoDaddy and link it to Gmail and Outlook (GoDaddy access is available now). Most likely **invest@knowithcapital.com**; confirm the exact address first.
+- [x] **Create the company mailbox** on GoDaddy and link it to Gmail and Outlook (GoDaddy access is available now). Most likely **invest@knowithcapital.com**; confirm the exact address first.
 - [x] **Brevo set up** (3 Dec): sender domain authenticated (both DKIM records and DMARC checked), API key created, `BREVO_API_KEY` and `OTP_FROM_EMAIL` (`no-reply@knowithcapital.com`) set in the local `.env`. The sender address needs no mailbox because the domain is authenticated.
-- [ ] **Add `BREVO_API_KEY` and `OTP_FROM_EMAIL` to Vercel**, redeploy, then request a sign-in code on the live login page and check it reaches the inbox (and not spam). Remove `RESEND_API_KEY` and `GROK_API_KEY` from Vercel.
+- [x] **Add `BREVO_API_KEY` and `OTP_FROM_EMAIL` to Vercel**, redeploy, then request a sign-in code on the live login page and check it reaches the inbox (and not spam). Remove `RESEND_API_KEY` and `GROK_API_KEY` from Vercel.
 - [x] **Phone number** on the website and WhatsApp button: one number, **+91 95097 58200** (3 Dec).
-- [ ] Replace the **demo email address** (`info@knowithcapital.demo`) on the home and contact pages with the real company address once the mailbox exists.
+- [x] Replace the **demo email address** (`info@knowithcapital.demo`) on the home and contact pages with the real company address once the mailbox exists.
+
+- [x] **Email campaign tool repaired** (24 Dec): unsubscribe, view in browser, test email, scheduling, pause and stop, open and click counts, names in the subject line, reply-to, and copying clients into the Audience. Checked against a test database with a stand-in for Brevo; no real email was sent.
+- [ ] **Check the campaign tool on the live site after deploying:** send a test email and a one-person campaign to yourself, click Unsubscribe, then schedule one and see that it goes out. Scheduling needs `CRON_SECRET` on Vercel and uses Vercel Schedules (in beta; see Observability, then Schedules).
+- [ ] **Replace the dead buttons and sample figures in nine of the ten ready-made email templates** in the live database (Festival Greeting is fine). The site refuses to send them until this is done.
+- [ ] **Decide on the Brevo plan.** Free is 300 emails a day, shared with sign-in codes. Campaigns stop at 250 a day (`CAMPAIGN_DAILY_LIMIT` changes this).
 
 ### Content that depends on the live domain
 - [ ] Check the **logo shows in the sign-in email** once the domain serves the site.
-- [ ] Check the **QR code on an iPhone** (it opens the Play Store on Android; the App Store link is not verified).
+- [x] **QR code on an iPhone** checked and working. The site has no other QR code, and no iOS link is needed.
 - [ ] Submit `https://knowithcapital.com/sitemap.xml` to Google Search Console.
 - [ ] **Open `/sitemap.xml` and `/robots.txt` on the live site** and check they load. They are type-checked but could not be opened in the local preview (OneDrive had not downloaded a Next.js file the preview needed).
 
@@ -70,12 +78,12 @@ Last updated: 3 December 2026.
 
 ## 2. Built, waiting for content (the page or admin tool exists)
 
-- [ ] **SIF, AIF, Gift City and PMS lists** — layout, columns, sort/search, admin form and Excel/CSV import are done. Load the real data (Abhinav sends it).
+- [ ] **SIF, AIF, Gift City and PMS lists** — layout, columns, sort/search, admin form and Excel/CSV import are done. Abhinav's sample sheet has been received, but **the live database still has no SIF, AIF, Gift City or PMS products (checked 6 Dec)**, so all four tabs show the "curating" message. Load the data from the sheet, and automate where an official source exists (see section 5).
 - [ ] **Forms page** (footer → Forms) — built, with an admin upload tool. Upload the KYC, transfer, transmission and transaction forms.
 - [x] **Legal pages** (Privacy, Terms, Disclosures) — built, with an admin editor, and loaded on 3 Dec with the text from the three FundzBazar / Prudent documents Abhinav supplied. Review needed: see section 4.
 - [ ] **Quarterly Results Tracker** — built; admin updates it each quarter.
 - [ ] **Client portfolio PDFs** — built; R2 is connected and the client list is loaded (3 Dec). Still to do: set R2 in Vercel and upload the first reports in Admin → Portfolio Reports.
-- [ ] **FAQs** — built; Abhinav can edit them in Admin → FAQs.
+- [x] **FAQs** — built; Abhinav can edit them in Admin → FAQs.
 
 ---
 
@@ -88,14 +96,14 @@ Last updated: 3 December 2026.
 - [ ] **A-5 Forms** to host (see section 2).
 - [ ] **A-6 Confirm the legal text** (see section 4): the supplied documents are loaded, but they are Prudent's.
 - [ ] **A-7 Taxation write-up** (text and tables) for Insights.
-- [ ] **A-8 Quiz content updates.**
+- [x] **A-8 Quiz content updates.** Done.
 - [ ] **A-9 Fund calculation formulas** he wants shown, and the formula for fine-tuning the performance data.
-- [ ] **A-10 SIF, AIF, Gift City and PMS product data** (the columns are agreed; the lists are empty).
-- [ ] **A-11 Re-check the Funds Bazar "existing client" login link** (it currently opens the Services page).
+- [x] **A-10 SIF, AIF, Gift City and PMS product data:** sample sheet and columns received. The actual rows still need loading (section 2).
+- [x] **A-11 Re-check the Funds Bazar "existing client" login link** (it currently opens the Services page).
 - [ ] **A-12 and A-13 Remaining content he mentioned.**
-- [ ] **Transaction data** (capital in, dates, valuations) for the custom investor chart, or a decision on another route.
-- [ ] **Both HTML report files** with his notes on how to present the data and what to remove.
-- [ ] **iOS app link** for the QR code, if one exists.
+- [ ] **Transaction data** (capital in, dates, valuations) for the custom investor chart, or a decision on another route. Unconfirmed: no investor chart exists in the code yet, so please confirm whether the data was received.
+- [x] **Both HTML report files** with his notes: done.
+- [x] **iOS app link** for the QR code: not needed.
 - [ ] **LinkedIn and X (Twitter) addresses**, or tell us to remove those footer links. They currently go nowhere.
 - [ ] **Who prepares the quarterly tracker file** (`new.json`) each quarter.
 - [ ] **The monthly report routine:** by which day each month, and whether clients are emailed when a new report is uploaded.
@@ -115,6 +123,12 @@ Last updated: 3 December 2026.
 
 ## 5. Still to build (we can do these without waiting)
 
+- [ ] **Automatic updates for SIF, AIF, Gift City and PMS** (checked 6 Dec, sources verified only where noted):
+  - **SIF: possible from official data.** AMFI's own website serves every SIF scheme's latest NAV (149 schemes, 21 SIFs, 5 categories) and daily NAV history, both tested and working. Returns (1M, 3M, 6M, 1Y, since inception) can be calculated from it. AUM, benchmark and logos are not in that feed and stay admin-entered.
+  - **PMS: official source exists, needs a scraper.** APMI publishes each investment approach's performance (the SEBI-mandated monthly reports), at `apmiindia.org/apmi/welcomeiaperformance.htm`. It is a web form, not a file download, and its terms of use need checking before we read it automatically.
+  - **AIF: no reliable public source.** Only CRISIL's category-level benchmark indices are public; fund-level returns are not. Stays manual (Excel/CSV import).
+  - **Gift City: no public data source found.** Stays manual.
+  - Decision needed on scope; see the chat of 6 Dec.
 - [ ] **Our Story page**: photo gallery plus article-style text, with admin-managed photos. (Page can be built now; the photos and text come from A-4.)
 - [ ] **SEO keywords**: agree the list with Abhinav, then apply it to page titles, descriptions and headings. The technical groundwork is done (see section 6).
 - [ ] **Weekly and calendar-year returns** (annual and quarterly) on the fund pages.
@@ -140,6 +154,16 @@ Last updated: 3 December 2026.
 - [x] Quarterly Results Tracker, stored in the database, shown on Insights, admin-updatable.
 - [x] Database moved to the new Neon project; code pushed to the company GitHub repository.
 - [x] Client guide (one page per area) and fund-metric formulas documented.
+
+### Done on 23 Dec 2026
+- [x] **Client guide rewritten in simple English** (index and 9 guides), with a detailed step-by-step admin panel guide, and exported to Word and PDF in `docs/client-guide/word-and-pdf`.
+
+### Done on 4–6 Dec 2026
+- [x] **Pagination** on the admin lists (Client Access and Chat Logs page in the database; leads, campaign recipients and campaigns now reach every row; Audience, Portfolio Reports, Products and Insights page in the browser).
+- [x] **Admin check inside every leads, campaigns, contacts and templates handler**, as a second lock behind the site's request filter.
+- [x] **PDF-to-article conversion fixed on the live site** (the Linux image and canvas libraries are now shipped with that route).
+- [x] **Large-file upload to R2 verified** (16 MB in 3 seconds, browser CORS rule in place).
+- [x] **Quotation** prepared for the platform.
 
 ### Done on 3 Dec 2026
 - [x] **Brevo replaces Resend** for sign-in codes and campaign emails (no extra package; the old key is no longer used).

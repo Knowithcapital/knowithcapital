@@ -43,7 +43,7 @@ Files go from the admin's browser **straight to R2** (the PDFs are too large for
 ```json
 [
   {
-    "AllowedOrigins": ["https://knowithcapital.com", "https://www.knowithcapital.com"],
+    "AllowedOrigins": ["https://knowithcapital.vercel.app", "https://knowithcapital.com", "https://www.knowithcapital.com"],
     "AllowedMethods": ["PUT"],
     "AllowedHeaders": ["content-type"],
     "ExposeHeaders": ["ETag"],
