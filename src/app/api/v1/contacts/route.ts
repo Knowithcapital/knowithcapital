@@ -1,14 +1,15 @@
 import { requireAdmin } from '@/lib/auth/guards';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { unsubscribedAmong } from '@/lib/campaigns/sender';
 
 export const dynamic = 'force-dynamic';
 import { z } from 'zod';
 
 const ContactSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
-  lastName: z.string().min(1, 'Last name is required'),
-  email: z.string().email('Invalid email address'),
+  lastName: z.string().default(''),
+  email: z.string().trim().toLowerCase().pipe(z.email('Enter a valid email address')),
   mobile: z.string().optional().nullable(),
 });
 
@@ -22,9 +23,9 @@ export async function GET(req: Request) {
     
     const where = search ? {
       OR: [
-        { firstName: { contains: search } },
-        { lastName: { contains: search } },
-        { email: { contains: search } }
+        { firstName: { contains: search, mode: 'insensitive' as const } },
+        { lastName: { contains: search, mode: 'insensitive' as const } },
+        { email: { contains: search, mode: 'insensitive' as const } }
       ]
     } : {};
 
@@ -33,7 +34,8 @@ export async function GET(req: Request) {
       orderBy: { createdAt: 'desc' },
     });
 
-    return NextResponse.json({ contacts });
+    const optedOut = await unsubscribedAmong(contacts.map(c => c.email));
+    return NextResponse.json({ contacts: contacts.map(c => ({ ...c, unsubscribed: optedOut.has(c.email.toLowerCase()) })) });
   } catch (error) {
     console.error('[Contacts GET Error]:', error);
     return NextResponse.json({ error: 'Failed to fetch contacts' }, { status: 500 });
@@ -64,7 +66,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ contact }, { status: 201 });
   } catch (error: any) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: 'Validation failed', details: (error as any).errors }, { status: 400 });
+      return NextResponse.json({ error: error.issues[0]?.message || 'Please check the form' }, { status: 400 });
     }
     console.error('[Contacts POST Error]:', error);
     return NextResponse.json({ error: 'Failed to create contact' }, { status: 500 });

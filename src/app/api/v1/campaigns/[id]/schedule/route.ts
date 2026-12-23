@@ -1,100 +1,39 @@
-import { requireAdmin } from '@/lib/auth/guards';
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
 import { z } from 'zod';
+import { requireAdmin } from '@/lib/auth/guards';
+import { indiaTime, whyNotReady } from '@/lib/campaigns/sender';
+import { prisma } from '@/lib/prisma';
 
-const ScheduleBody = z.object({
-  scheduledAt: z.string().refine((val) => {
-    const date = new Date(val);
-    return !isNaN(date.getTime()) && date > new Date();
-  }, 'Scheduled date must be a valid future date'),
-});
+const ScheduleBody = z.object({ scheduledAt: z.iso.datetime({ offset: true, error: 'Choose a date and a time' }) });
 
-export async function POST(
-  req: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+/** Schedules a draft. The email is frozen as it is now, so later template edits do not change it. */
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const denied = await requireAdmin();
   if (denied) return denied;
 
   try {
     const { id } = await params;
-    const body = await req.json();
-    const { scheduledAt } = ScheduleBody.parse(body);
+    const when = new Date(ScheduleBody.parse(await req.json()).scheduledAt);
+    if (when <= new Date()) return NextResponse.json({ error: 'Choose a date and time in the future' }, { status: 400 });
 
-    const campaign = await prisma.campaign.findUnique({ where: { id } });
-    if (!campaign) {
-      return NextResponse.json({ error: 'Campaign not found' }, { status: 404 });
-    }
-    if (campaign.status !== 'DRAFT' && campaign.status !== 'PAUSED') {
-      return NextResponse.json({ error: 'Only draft or paused campaigns can be scheduled' }, { status: 400 });
-    }
+    const campaign = await prisma.campaign.findUnique({ where: { id }, include: { template: true } });
+    if (!campaign) return NextResponse.json({ error: 'Campaign not found' }, { status: 404 });
+    if (campaign.status !== 'DRAFT') return NextResponse.json({ error: 'Only a draft can be scheduled' }, { status: 400 });
 
-    const recipientCount = await prisma.campaignRecipient.count({ where: { campaignId: id } });
-    if (recipientCount === 0) {
-      return NextResponse.json({ error: 'Campaign has no recipients' }, { status: 400 });
-    }
+    const html = campaign.template?.htmlContent;
+    const problem = await whyNotReady(campaign, html);
+    if (problem) return NextResponse.json({ error: problem }, { status: 400 });
 
-    const updated = await prisma.campaign.update({
-      where: { id },
-      data: {
-        status: 'SCHEDULED',
-        scheduledAt: new Date(scheduledAt),
-        totalRecipients: recipientCount,
-        activities: {
-          create: {
-            action: 'SCHEDULED',
-            description: `Campaign scheduled for ${new Date(scheduledAt).toLocaleString()}`,
-          },
-        },
-      },
+    const { count } = await prisma.campaign.updateMany({
+      where: { id, status: 'DRAFT' },
+      data: { status: 'SCHEDULED', scheduledAt: when, renderedHtml: html, renderedSubject: campaign.subject },
     });
-
-    return NextResponse.json({ campaign: updated });
-  } catch (error: any) {
-    if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: 'Validation failed', details: (error as any).errors }, { status: 400 });
-    }
+    if (count === 0) return NextResponse.json({ error: 'This campaign has just changed. Refresh the page.' }, { status: 409 });
+    await prisma.campaignActivity.create({ data: { campaignId: id, action: 'SCHEDULED', description: `Scheduled for ${indiaTime(when)} (India time)` } });
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    if (error instanceof z.ZodError) return NextResponse.json({ error: error.issues[0]?.message }, { status: 400 });
     console.error('[Campaign Schedule Error]:', error);
     return NextResponse.json({ error: 'Failed to schedule campaign' }, { status: 500 });
-  }
-}
-
-// Cancel a scheduled campaign
-export async function DELETE(
-  req: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  const denied = await requireAdmin();
-  if (denied) return denied;
-
-  try {
-    const { id } = await params;
-    const campaign = await prisma.campaign.findUnique({ where: { id } });
-    if (!campaign) {
-      return NextResponse.json({ error: 'Campaign not found' }, { status: 404 });
-    }
-    if (campaign.status !== 'SCHEDULED') {
-      return NextResponse.json({ error: 'Only scheduled campaigns can be unscheduled' }, { status: 400 });
-    }
-
-    const updated = await prisma.campaign.update({
-      where: { id },
-      data: {
-        status: 'DRAFT',
-        scheduledAt: null,
-        activities: {
-          create: {
-            action: 'CANCELLED',
-            description: 'Scheduled campaign was cancelled and returned to draft',
-          },
-        },
-      },
-    });
-
-    return NextResponse.json({ campaign: updated });
-  } catch (error: any) {
-    console.error('[Campaign Unschedule Error]:', error);
-    return NextResponse.json({ error: 'Failed to unschedule campaign' }, { status: 500 });
   }
 }

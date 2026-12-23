@@ -1,4 +1,5 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "crons": [
     {
       "path": "/api/v1/market-data/generate",
@@ -8,5 +9,12 @@
       "path": "/api/v1/market-data/india/warm",
       "schedule": "40 0 * * *"
     }
-  ]
+  ],
+  "schedules": {
+    "send-campaigns": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/v1/cron/campaigns",
+      "requestMethod": "GET"
+    }
+  }
 }

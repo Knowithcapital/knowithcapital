@@ -52,7 +52,7 @@ export async function PUT(
     return NextResponse.json({ template });
   } catch (error: any) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: 'Validation failed', details: (error as any).errors }, { status: 400 });
+      return NextResponse.json({ error: error.issues[0]?.message || 'Please check the form' }, { status: 400 });
     }
     console.error('[Template Update Error]:', error);
     return NextResponse.json({ error: 'Failed to update template' }, { status: 500 });
@@ -68,6 +68,11 @@ export async function DELETE(
 
   try {
     const { id } = await params;
+    // Scheduled and sent campaigns keep their own copy of the email; a draft would lose its design
+    const draft = await prisma.campaign.findFirst({ where: { templateId: id, status: 'DRAFT' }, select: { name: true } });
+    if (draft) {
+      return NextResponse.json({ error: `This template is used by the draft campaign "${draft.name}". Delete that draft or choose another template for it first.` }, { status: 409 });
+    }
     await prisma.emailTemplate.delete({ where: { id } });
     return NextResponse.json({ success: true });
   } catch (error: any) {

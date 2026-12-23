@@ -49,7 +49,7 @@ export function TemplateCard({ template, onSelect, onEdit, onDuplicate, onDelete
             Updated {new Date(template.updatedAt).toLocaleDateString()}
           </span>
           
-          <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
             {onEdit && (
               <button 
                 onClick={() => onEdit(template)}

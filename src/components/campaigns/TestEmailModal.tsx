@@ -8,12 +8,19 @@ interface TestEmailModalProps {
   campaignId: string;
   isOpen: boolean;
   onClose: () => void;
+  onSent?: () => void;
 }
 
-export function TestEmailModal({ campaignId, isOpen, onClose }: TestEmailModalProps) {
+export function TestEmailModal({ campaignId, isOpen, onClose: close, onSent }: TestEmailModalProps) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState("");
+
+  const onClose = () => {
+    close();
+    setStatus('idle');
+    setErrorMessage("");
+  };
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,19 +28,18 @@ export function TestEmailModal({ campaignId, isOpen, onClose }: TestEmailModalPr
 
     setStatus('loading');
     
-    // Simulate API call
     try {
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      // In real app: await fetch(\`/api/v1/campaigns/\${campaignId}/test\`, { method: 'POST', body: JSON.stringify({ email }) })
+      const res = await fetch(`/api/v1/campaigns/${campaignId}/test`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'The test email was not sent. Please try again.');
       setStatus('success');
-      setTimeout(() => {
-        onClose();
-        setStatus('idle');
-        setEmail("");
-      }, 2000);
+      onSent?.();
     } catch (error) {
       setStatus('error');
-      setErrorMessage("Failed to send test email. Please try again.");
+      setErrorMessage((error as Error).message);
     }
   };
 
@@ -68,13 +74,14 @@ export function TestEmailModal({ campaignId, isOpen, onClose }: TestEmailModalPr
                 >
                   <CheckCircle className="w-12 h-12 text-emerald-400 mb-3" />
                 </motion.div>
-                <h4 className="text-lg font-medium text-white mb-1">Test Sent Successfully</h4>
-                <p className="text-sm text-gray-400">A test email has been sent to {email}</p>
+                <h4 className="text-lg font-medium text-white mb-1">Test email sent</h4>
+                <p className="text-sm text-gray-400">It is on its way to {email}. If you do not see it in a few minutes, look in Spam.</p>
+                <button type="button" onClick={onClose} className="mt-5 px-5 py-2 text-sm font-medium bg-[#2E2E3E] text-white rounded-lg">Done</button>
               </div>
             ) : (
               <form onSubmit={handleSend} className="space-y-4">
                 <p className="text-sm text-gray-400">
-                  Send a preview of this campaign to your inbox to verify formatting and links before sending to your list.
+                  Send one copy to yourself to check how it looks and that the links work. It goes only to this address.
                 </p>
                 
                 <div className="space-y-1.5">
@@ -92,7 +99,7 @@ export function TestEmailModal({ campaignId, isOpen, onClose }: TestEmailModalPr
 
                 {status === 'error' && (
                   <div className="flex items-center gap-2 text-red-400 text-sm bg-red-500/10 p-3 rounded-lg border border-red-500/20">
-                    <AlertCircle className="w-4 h-4" />
+                    <AlertCircle className="w-4 h-4 shrink-0" />
                     <span>{errorMessage}</span>
                   </div>
                 )}

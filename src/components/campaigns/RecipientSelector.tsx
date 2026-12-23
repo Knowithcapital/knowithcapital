@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from "react";
 import { Search, Filter, CheckSquare, Square, Users } from "lucide-react";
-import { motion } from "framer-motion";
 
 type Contact = {
   id: string;
@@ -10,63 +9,47 @@ type Contact = {
   lastName: string;
   email: string;
   mobile: string | null;
+  unsubscribed?: boolean;
 };
 
 interface RecipientSelectorProps {
-  campaignId: string;
+  /** Ids of the chosen people. Kept by the parent, so going back and forth between steps loses nothing. */
+  selected: string[];
   onRecipientsChange: (selectedIds: string[]) => void;
 }
 
-export function RecipientSelector({ campaignId, onRecipientsChange }: RecipientSelectorProps) {
+export function RecipientSelector({ selected, onRecipientsChange }: RecipientSelectorProps) {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [search, setSearch] = useState("");
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-
-  const fetchContacts = async () => {
-    try {
-      const res = await fetch('/api/v1/contacts');
-      if (res.ok) {
-        const data = await res.json();
-        setContacts(data.contacts || []);
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const selectedIds = new Set(selected);
 
   useEffect(() => {
-    fetchContacts();
+    fetch('/api/v1/contacts')
+      .then(res => (res.ok ? res.json() : Promise.reject(new Error('Failed to load contacts'))))
+      .then(data => setContacts(data.contacts || []))
+      .catch(() => setFailed(true))
+      .finally(() => setLoading(false));
   }, []);
 
-  const filteredContacts = contacts.filter(contact => {
-    const fullName = `${contact.firstName} ${contact.lastName}`.toLowerCase();
-    const searchLower = search.toLowerCase();
-    return fullName.includes(searchLower) || contact.email.toLowerCase().includes(searchLower);
-  });
+  const needle = search.trim().toLowerCase();
+  const shown = contacts.filter(c => `${c.firstName} ${c.lastName} ${c.email}`.toLowerCase().includes(needle));
+  const choosable = shown.filter(c => !c.unsubscribed);
+  const allChosen = choosable.length > 0 && choosable.every(c => selectedIds.has(c.id));
 
-  const handleSelectAll = () => {
-    if (selectedIds.size === filteredContacts.length) {
-      setSelectedIds(new Set());
-      onRecipientsChange([]);
-    } else {
-      const allIds = new Set(filteredContacts.map(c => c.id));
-      setSelectedIds(allIds);
-      onRecipientsChange(Array.from(allIds));
-    }
+  // Only touches the people in view, so a search does not undo earlier choices
+  const toggleAll = () => {
+    const next = new Set(selectedIds);
+    choosable.forEach(c => (allChosen ? next.delete(c.id) : next.add(c.id)));
+    onRecipientsChange([...next]);
   };
 
-  const handleSelectOne = (id: string) => {
-    const newSelected = new Set(selectedIds);
-    if (newSelected.has(id)) {
-      newSelected.delete(id);
-    } else {
-      newSelected.add(id);
-    }
-    setSelectedIds(newSelected);
-    onRecipientsChange(Array.from(newSelected));
+  const toggleOne = (c: Contact) => {
+    if (c.unsubscribed) return;
+    const next = new Set(selectedIds);
+    if (!next.delete(c.id)) next.add(c.id);
+    onRecipientsChange([...next]);
   };
 
   return (
@@ -78,14 +61,14 @@ export function RecipientSelector({ campaignId, onRecipientsChange }: RecipientS
             Select Audience
           </h3>
           <div className="bg-blue-500/10 border border-blue-500/20 px-3 py-1 rounded-full text-blue-400 text-xs font-medium">
-            {selectedIds.size} Selected
+            {selected.length} Selected
           </div>
         </div>
 
         <div className="relative w-full">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <input 
-            type="text" 
+          <input
+            type="text"
             placeholder="Search by name or email..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -99,22 +82,18 @@ export function RecipientSelector({ campaignId, onRecipientsChange }: RecipientS
           <div className="flex items-center justify-center h-full">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-500"></div>
           </div>
-        ) : filteredContacts.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-gray-400">
+        ) : shown.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-full text-gray-400 px-6 text-center">
             <Filter className="w-8 h-8 mb-2 opacity-20" />
-            <p>No contacts found matching criteria.</p>
+            <p>{failed ? 'The list could not be loaded. Refresh the page.' : contacts.length === 0 ? 'Your Audience is empty. Add people under Emails → Audience first.' : 'Nobody matches that search.'}</p>
           </div>
         ) : (
           <table className="w-full text-left text-sm text-gray-400">
             <thead className="sticky top-0 bg-[#1E1E2E] text-xs uppercase text-gray-400 border-b border-[#2E2E3E]/50 z-10">
               <tr>
                 <th scope="col" className="px-4 py-3 w-12">
-                  <button onClick={handleSelectAll} className="text-gray-400 hover:text-white focus:outline-none flex items-center justify-center">
-                    {selectedIds.size === filteredContacts.length && filteredContacts.length > 0 ? (
-                      <CheckSquare className="w-4 h-4 text-indigo-400" />
-                    ) : (
-                      <Square className="w-4 h-4" />
-                    )}
+                  <button type="button" onClick={toggleAll} title={allChosen ? 'Clear these people' : 'Choose everyone in this list'} className="text-gray-400 hover:text-white focus:outline-none flex items-center justify-center">
+                    {allChosen ? <CheckSquare className="w-4 h-4 text-indigo-400" /> : <Square className="w-4 h-4" />}
                   </button>
                 </th>
                 <th scope="col" className="px-4 py-3 font-medium">Name</th>
@@ -123,30 +102,23 @@ export function RecipientSelector({ campaignId, onRecipientsChange }: RecipientS
               </tr>
             </thead>
             <tbody>
-              {filteredContacts.map((contact, i) => (
-                <motion.tr 
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: i * 0.02 }}
-                  key={contact.id} 
-                  className={`border-b border-[#2E2E3E]/50 hover:bg-[#1E1E2E]/40 transition-colors cursor-pointer ${selectedIds.has(contact.id) ? 'bg-indigo-500/5' : ''}`}
-                  onClick={() => handleSelectOne(contact.id)}
+              {shown.map(contact => (
+                <tr
+                  key={contact.id}
+                  className={`border-b border-[#2E2E3E]/50 transition-colors ${contact.unsubscribed ? 'opacity-50' : 'hover:bg-[#1E1E2E]/40 cursor-pointer'} ${selectedIds.has(contact.id) ? 'bg-indigo-500/5' : ''}`}
+                  onClick={() => toggleOne(contact)}
                 >
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-center">
-                      {selectedIds.has(contact.id) ? (
-                        <CheckSquare className="w-4 h-4 text-indigo-400" />
-                      ) : (
-                        <Square className="w-4 h-4 text-gray-500" />
-                      )}
+                      {selectedIds.has(contact.id) ? <CheckSquare className="w-4 h-4 text-indigo-400" /> : <Square className="w-4 h-4 text-gray-500" />}
                     </div>
                   </td>
                   <td className="px-4 py-3">
                     <div className="font-medium text-white">{contact.firstName} {contact.lastName}</div>
                   </td>
-                  <td className="px-4 py-3 text-gray-400">{contact.email}</td>
+                  <td className="px-4 py-3 text-gray-400">{contact.email}{contact.unsubscribed && <span className="ml-2 text-xs text-amber-400">Unsubscribed</span>}</td>
                   <td className="px-4 py-3 text-gray-400">{contact.mobile || "-"}</td>
-                </motion.tr>
+                </tr>
               ))}
             </tbody>
           </table>

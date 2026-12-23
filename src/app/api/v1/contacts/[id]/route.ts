@@ -5,8 +5,8 @@ import { z } from 'zod';
 
 const UpdateContactSchema = z.object({
   firstName: z.string().min(1).optional(),
-  lastName: z.string().min(1).optional(),
-  email: z.string().email().optional(),
+  lastName: z.string().optional(),
+  email: z.string().trim().toLowerCase().pipe(z.email('Enter a valid email address')).optional(),
   mobile: z.string().optional().nullable(),
 });
 
@@ -36,7 +36,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     return NextResponse.json({ contact });
   } catch (error: any) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: 'Validation failed', details: (error as any).errors }, { status: 400 });
+      return NextResponse.json({ error: error.issues[0]?.message || 'Please check the form' }, { status: 400 });
     }
     console.error('[Contacts PUT Error]:', error);
     return NextResponse.json({ error: 'Failed to update contact' }, { status: 500 });

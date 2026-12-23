@@ -3,19 +3,11 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Braces, ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { AVAILABLE_MERGE_TAGS } from "@/lib/campaigns/utils/mergeTagEngine";
 
 interface MergeTagSelectorProps {
   onInsert: (tag: string) => void;
 }
-
-const AVAILABLE_TAGS = [
-  { tag: "{{firstName}}", label: "First Name", description: "Recipient's first name" },
-  { tag: "{{lastName}}", label: "Last Name", description: "Recipient's last name" },
-  { tag: "{{email}}", label: "Email Address", description: "Recipient's email" },
-  { tag: "{{city}}", label: "City", description: "Recipient's city location" },
-  { tag: "{{investmentRange}}", label: "Investment Range", description: "Preferred investment size" },
-  { tag: "{{company}}", label: "Company", description: "Knowith Capital" },
-];
 
 export function MergeTagSelector({ onInsert }: MergeTagSelectorProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -56,7 +48,7 @@ export function MergeTagSelector({ onInsert }: MergeTagSelectorProps) {
               <span className="text-[10px] uppercase font-semibold text-gray-500 tracking-wider">Available Tags</span>
             </div>
             <div className="max-h-64 overflow-y-auto p-1">
-              {AVAILABLE_TAGS.map((item) => (
+              {AVAILABLE_MERGE_TAGS.map((item) => (
                 <button
                   key={item.tag}
                   type="button"

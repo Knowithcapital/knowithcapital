@@ -51,7 +51,7 @@ export function CampaignTable({ campaigns, onDelete, onDuplicate, onView, resetK
                 <th scope="col" className="px-6 py-4 font-medium">Name</th>
                 <th scope="col" className="px-6 py-4 font-medium">Status</th>
                 <th scope="col" className="px-6 py-4 font-medium">Recipients</th>
-                <th scope="col" className="px-6 py-4 font-medium">Delivered</th>
+                <th scope="col" className="px-6 py-4 font-medium">Sent</th>
                 <th scope="col" className="px-6 py-4 font-medium">Open Rate</th>
                 <th scope="col" className="px-6 py-4 font-medium">Created</th>
                 <th scope="col" className="px-6 py-4 font-medium text-right">Actions</th>
@@ -90,7 +90,7 @@ export function CampaignTable({ campaigns, onDelete, onDuplicate, onView, resetK
                     {new Date(campaign.createdAt).toLocaleDateString()}
                   </td>
                   <td className="px-6 py-4 text-right">
-                    <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="flex items-center justify-end gap-2">
                       <button 
                         onClick={() => onView(campaign.id)}
                         className="p-1.5 text-gray-400 hover:text-white hover:bg-white/5 rounded-md transition-colors"

@@ -1,88 +1,55 @@
-import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { readUnsubscribeToken } from '@/lib/campaigns/links';
+import { publicPage } from '@/lib/campaigns/publicPage';
+import { TEST_RECIPIENT } from '@/lib/campaigns/render';
+import { escapeHtml } from '@/lib/campaigns/utils/mergeTagEngine';
 
-export async function GET(
-  req: Request,
-  { params }: { params: Promise<{ recipientId: string }> }
-) {
+type Ctx = { params: Promise<{ recipientId: string }> };
+
+async function whoIs(req: Request, recipientId: string) {
+  const recipient = await prisma.campaignRecipient.findUnique({ where: { id: recipientId } });
+  // The campaign may have been deleted since; the link itself still knows the address
+  const email = (recipient?.email ?? readUnsubscribeToken(new URL(req.url).searchParams.get('t')))?.toLowerCase() ?? null;
+  return { recipient, email };
+}
+
+const testPage = () => publicPage('This was a test email', '<p>The Unsubscribe link works. Nobody was unsubscribed, because this was only a test.</p>');
+const unknownPage = () => publicPage('This link is not complete', '<p>Please reply to the email with the word &ldquo;unsubscribe&rdquo; and we will take you off the list.</p>', 404);
+const errorPage = () => publicPage('Something went wrong', '<p>Please try again in a few minutes.</p>', 500);
+
+/** Asks first. Mail scanners open every link in an email, and that must not unsubscribe anyone. */
+export async function GET(req: Request, { params }: Ctx) {
   try {
     const { recipientId } = await params;
-    const { searchParams } = new URL(req.url);
-    const reason = searchParams.get('reason') || 'User requested unsubscribe';
-
-    const recipient = await prisma.campaignRecipient.findUnique({
-      where: { id: recipientId },
-    });
-
-    if (!recipient) {
-      return new Response(unsubscribeHtml('Email not found.', false), {
-        headers: { 'Content-Type': 'text/html' },
-      });
-    }
-
-    // Add to global unsubscribe list
-    const existing = await prisma.unsubscribe.findUnique({
-      where: { email: recipient.email },
-    });
-
-    if (!existing) {
-      await prisma.unsubscribe.create({
-        data: {
-          email: recipient.email,
-          reason,
-          campaignId: recipient.campaignId,
-        },
-      });
-    }
-
-    // Update recipient status
-    await prisma.campaignRecipient.update({
-      where: { id: recipientId },
-      data: { status: 'UNSUBSCRIBED' },
-    });
-
-    // Record event
-    await prisma.emailEvent.create({
-      data: {
-        campaignId: recipient.campaignId,
-        recipientId: recipientId,
-        eventType: 'UNSUBSCRIBED',
-        metadata: JSON.stringify({ reason }),
-      },
-    });
-
-    return new Response(unsubscribeHtml('You have been successfully unsubscribed.', true), {
-      headers: { 'Content-Type': 'text/html' },
-    });
-  } catch (error: any) {
+    if (recipientId === TEST_RECIPIENT) return testPage();
+    const { email } = await whoIs(req, recipientId);
+    if (!email) return unknownPage();
+    return publicPage('Unsubscribe?', `<p>Stop sending our newsletters and updates to <b>${escapeHtml(email)}</b>?</p><form method="post"><button type="submit">Yes, unsubscribe me</button></form>`);
+  } catch (error) {
     console.error('[Unsubscribe Error]:', error);
-    return new Response(unsubscribeHtml('An error occurred. Please try again.', false), {
-      headers: { 'Content-Type': 'text/html' },
-    });
+    return errorPage();
   }
 }
 
-function unsubscribeHtml(message: string, success: boolean): string {
-  return `<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Unsubscribe - Knowith Capital</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; background: #0a0a0a; color: #ededed; }
-    .card { text-align: center; padding: 3rem; background: #151515; border: 1px solid #2e2e3e; border-radius: 1rem; max-width: 450px; }
-    .icon { font-size: 3rem; margin-bottom: 1rem; }
-    h1 { font-size: 1.25rem; margin: 0.5rem 0; }
-    p { color: #9ca3af; font-size: 0.875rem; line-height: 1.6; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <div class="icon">${success ? '✓' : '✗'}</div>
-    <h1>${message}</h1>
-    <p>Knowith Capital respects your email preferences.</p>
-  </div>
-</body>
-</html>`;
+export async function POST(req: Request, { params }: Ctx) {
+  try {
+    const { recipientId } = await params;
+    if (recipientId === TEST_RECIPIENT) return testPage();
+    const { recipient, email } = await whoIs(req, recipientId);
+    if (!email) return unknownPage();
+
+    await prisma.unsubscribe.upsert({
+      where: { email },
+      create: { email, reason: 'Clicked Unsubscribe in an email', campaignId: recipient?.campaignId },
+      update: {},
+    });
+    if (recipient && recipient.status !== 'UNSUBSCRIBED') {
+      await prisma.campaignRecipient.update({ where: { id: recipient.id }, data: { status: 'UNSUBSCRIBED' } });
+      await prisma.emailEvent.create({ data: { campaignId: recipient.campaignId, recipientId: recipient.id, eventType: 'UNSUBSCRIBED' } });
+    }
+    return publicPage('You are unsubscribed', `<p><b>${escapeHtml(email)}</b> will not get any more newsletters or updates from us. If you are a client, your sign-in codes will still reach you.</p>`);
+  } catch (error) {
+    console.error('[Unsubscribe Error]:', error);
+    return errorPage();
+  }
 }

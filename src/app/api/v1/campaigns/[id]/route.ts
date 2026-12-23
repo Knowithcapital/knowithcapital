@@ -9,8 +9,8 @@ const UpdateCampaignBody = z.object({
   description: z.string().optional(),
   templateId: z.string().optional(),
   fromName: z.string().optional(),
-  fromEmail: z.string().email().optional(),
-  replyTo: z.string().email().optional(),
+  fromEmail: z.email('"From Email" is not a valid email address').optional(),
+  replyTo: z.email('"Reply To" is not a valid email address').optional(),
   tags: z.array(z.string()).optional(),
 });
 
@@ -116,7 +116,7 @@ export async function PUT(
     return NextResponse.json({ campaign });
   } catch (error: any) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: 'Validation failed', details: (error as any).errors }, { status: 400 });
+      return NextResponse.json({ error: error.issues[0]?.message || 'Please check the form' }, { status: 400 });
     }
     console.error('[Campaign Update Error]:', error);
     return NextResponse.json({ error: 'Failed to update campaign' }, { status: 500 });
@@ -135,6 +135,10 @@ export async function DELETE(
     const existing = await prisma.campaign.findUnique({ where: { id } });
     if (!existing) {
       return NextResponse.json({ error: 'Campaign not found' }, { status: 404 });
+    }
+
+    if (existing.status === 'SENDING') {
+      return NextResponse.json({ error: 'This campaign is being sent. Cancel it first, then delete it.' }, { status: 409 });
     }
 
     // Delete in correct order due to foreign keys

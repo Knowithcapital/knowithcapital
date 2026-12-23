@@ -7,6 +7,8 @@ import {
   Monitor, Smartphone, Moon, Sun
 } from "lucide-react";
 import { MergeTagSelector } from "./MergeTagSelector";
+import { SITE_URL } from "@/lib/site";
+import { uploadFile } from "@/lib/uploadClient";
 import { motion, AnimatePresence } from "framer-motion";
 
 export interface TemplateEditorProps {
@@ -34,7 +36,7 @@ const FONTS = [
 const defaultBlocks: Block[] = [
   { id: '1', type: 'heading', content: { text: 'Welcome to Knowith Capital', level: 'h1', textAlign: 'center', color: '#000000', fontFamily: FONTS[0].value } },
   { id: '2', type: 'paragraph', content: { text: 'Hello {{firstName}}, we are excited to share our latest opportunities.', textAlign: 'left', color: '#333333', fontFamily: FONTS[0].value } },
-  { id: '3', type: 'button', content: { text: 'View Opportunities', url: 'https://knowith.com', color: '#4f46e5', textColor: '#ffffff' } },
+  { id: '3', type: 'button', content: { text: 'View Opportunities', url: SITE_URL, color: '#4f46e5', textColor: '#ffffff' } },
 ];
 
 export function TemplateEditor({ initialContent, onChange }: TemplateEditorProps) {
@@ -44,6 +46,7 @@ export function TemplateEditor({ initialContent, onChange }: TemplateEditorProps
   
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [darkMode, setDarkMode] = useState(false);
+  const [upload, setUpload] = useState<{ busy: boolean; error: string }>({ busy: false, error: '' });
 
   useEffect(() => {
     if (initialContent && !activeBlock) {
@@ -110,7 +113,7 @@ export function TemplateEditor({ initialContent, onChange }: TemplateEditorProps
     switch(type) {
       case 'heading': newBlock.content = { text: 'New Heading', level: 'h2', textAlign: 'left', color: globalSettings.text, fontFamily: globalSettings.fontFamily, bgColor: '' }; break;
       case 'paragraph': newBlock.content = { text: 'Enter text here...', textAlign: 'left', color: globalSettings.text, fontFamily: globalSettings.fontFamily, bgColor: '' }; break;
-      case 'button': newBlock.content = { text: 'Click Here', url: '#', color: '#4f46e5', textColor: '#ffffff', textAlign: 'center' }; break;
+      case 'button': newBlock.content = { text: 'Click Here', url: '', color: '#4f46e5', textColor: '#ffffff', textAlign: 'center' }; break;
       case 'image': newBlock.content = { url: '', textAlign: 'center', width: '100' }; break;
       case 'divider': newBlock.content = { color: '#e5e7eb' }; break;
     }
@@ -120,7 +123,7 @@ export function TemplateEditor({ initialContent, onChange }: TemplateEditorProps
   };
 
   const updateBlockContent = (id: string, newContent: any) => {
-    setBlocks(blocks.map(b => b.id === id ? { ...b, content: { ...b.content, ...newContent } } : b));
+    setBlocks(prev => prev.map(b => b.id === id ? { ...b, content: { ...b.content, ...newContent } } : b));
   };
 
   const moveBlock = (index: number, direction: 'up' | 'down') => {
@@ -399,22 +402,27 @@ export function TemplateEditor({ initialContent, onChange }: TemplateEditorProps
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-xs text-gray-400">Or Upload Local Image</label>
+                    <label className="text-xs text-gray-400">Or upload a picture</label>
                     <input 
                       type="file"
-                      accept="image/*"
+                      accept="image/png,image/jpeg,image/gif"
                       onChange={(e) => {
                         const file = e.target.files?.[0];
                         if (file) {
-                          const reader = new FileReader();
-                          reader.onloadend = () => {
-                            updateBlockContent(activeBlock, { url: reader.result as string });
-                          };
-                          reader.readAsDataURL(file);
+                          // Stored online: inboxes do not show pictures that are saved inside the email itself
+                          setUpload({ busy: true, error: '' });
+                          uploadFile(file, 'email')
+                            .then(url => {
+                              updateBlockContent(activeBlock, { url: new URL(url, window.location.origin).href });
+                              setUpload({ busy: false, error: '' });
+                            })
+                            .catch(err => setUpload({ busy: false, error: (err as Error).message }));
                         }
                       }}
                       className="w-full text-xs text-gray-400 file:mr-2 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-medium file:bg-[#2E2E3E] file:text-white hover:file:bg-[#3A3A4A] cursor-pointer"
                     />
+                    {upload.busy && <p className="text-xs text-blue-400">Uploading…</p>}
+                    {upload.error && <p className="text-xs text-red-400">{upload.error}</p>}
                   </div>
                 </div>
               )}
@@ -593,11 +601,13 @@ export function TemplateEditor({ initialContent, onChange }: TemplateEditorProps
                     {/* Block Content */}
                     <div className="min-h-[20px] rounded" style={{ textAlign: align, backgroundColor: block.content.bgColor || 'transparent', padding: block.content.bgColor ? '12px' : '0' }}>
                       {block.type === 'heading' && (
-                        <input
+                        <textarea
                           value={block.content.text}
-                          onChange={(e) => updateBlockContent(block.id, { text: e.target.value })}
-                          className={`w-full bg-transparent border-none outline-none font-bold`}
+                          onChange={(e) => updateBlockContent(block.id, { text: e.target.value.replace(/\n/g, ' ') })}
+                          className="block w-full bg-transparent border-none outline-none resize-none overflow-hidden font-bold [field-sizing:content]"
+                          rows={1}
                           style={{ 
+                            lineHeight: 1.25,
                             color, 
                             fontFamily: font,
                             textAlign: align,
@@ -609,7 +619,7 @@ export function TemplateEditor({ initialContent, onChange }: TemplateEditorProps
                         <textarea
                           value={block.content.text}
                           onChange={(e) => updateBlockContent(block.id, { text: e.target.value })}
-                          className="w-full bg-transparent border-none outline-none resize-none overflow-hidden"
+                          className="w-full bg-transparent border-none outline-none resize-none overflow-hidden [field-sizing:content]"
                           rows={block.content.text.split('\n').length || 1}
                           style={{ fontSize: '16px', lineHeight: '1.5', color, fontFamily: font, textAlign: align }}
                         />

@@ -6,21 +6,19 @@ import Link from 'next/link';
 import { Search, Plus, Trash2, Copy, AlertCircle, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-// We assume these components exist in the repository
-// If they don't, you'll need to create them following the design system
 import { CampaignTable } from "@/components/campaigns/CampaignTable";
 import { CampaignStatusBadge } from "@/components/campaigns/CampaignStatusBadge";
 
 type Campaign = {
   id: string;
   name: string;
-  status: 'Draft' | 'Scheduled' | 'Sending' | 'Completed' | 'Failed' | 'Cancelled';
+  status: 'Draft' | 'Scheduled' | 'Sending' | 'Completed' | 'Failed' | 'Cancelled' | 'Paused';
   subject: string;
   createdAt: string;
   sentAt?: string;
 };
 
-const TABS = ['All', 'Draft', 'Scheduled', 'Sending', 'Completed', 'Failed', 'Cancelled'];
+const TABS = ['All', 'Draft', 'Scheduled', 'Sending', 'Paused', 'Completed', 'Failed', 'Cancelled'];
 
 export default function CampaignsPage() {
   const router = useRouter();
@@ -56,20 +54,24 @@ export default function CampaignsPage() {
 
   const handleDelete = async (id: string) => {
     try {
-      await fetch(`/api/v1/campaigns/${id}`, { method: 'DELETE' });
+      const res = await fetch(`/api/v1/campaigns/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error);
       setCampaigns(campaigns.filter((c) => c.id !== id));
       setDeleteModal({ isOpen: false, id: null });
     } catch (error) {
-      console.error('Failed to delete', error);
+      setDeleteModal({ isOpen: false, id: null });
+      alert((error as Error).message || 'The campaign was not deleted. Please try again.');
     }
   };
 
   const handleDuplicate = async (id: string) => {
     try {
-      await fetch(`/api/v1/campaigns/${id}/duplicate`, { method: 'POST' });
-      fetchCampaigns();
+      const res = await fetch(`/api/v1/campaigns/${id}/duplicate`, { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      router.push(`/admin/campaigns/${data.campaign.id}`);
     } catch (error) {
-      console.error('Failed to duplicate', error);
+      alert((error as Error).message || 'The campaign was not copied. Please try again.');
     }
   };
 
@@ -159,7 +161,7 @@ export default function CampaignsPage() {
             ) : (
               <CampaignTable
                 campaigns={filteredCampaigns as any}
-                onView={(id: string) => router.push(`/campaigns/${id}`)}
+                onView={(id: string) => router.push(`/admin/campaigns/${id}`)}
                 onDelete={(id: string) => setDeleteModal({ isOpen: true, id })}
                 onDuplicate={handleDuplicate}
                 resetKey={`${activeTab}|${search}`}

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Monitor, Smartphone, Moon, Sun } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { renderMergeTags, SAMPLE_PERSON } from "@/lib/campaigns/utils/mergeTagEngine";
 
 interface TemplatePreviewProps {
   html: string;
@@ -45,7 +46,7 @@ export function TemplatePreview({ html }: TemplatePreviewProps) {
             </head>
             <body>
               <div class="email-container">
-                ${html || '<div style="text-align: center; padding: 40px; color: #888;">No content available</div>'}
+                ${html ? renderMergeTags(html, SAMPLE_PERSON) : '<div style="text-align: center; padding: 40px; color: #888;">No content available</div>'}
               </div>
             </body>
           </html>

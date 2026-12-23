@@ -1,68 +1,61 @@
+import { COMPANY_ADDRESS, COMPANY_EMAIL, SITE_NAME } from '@/lib/site';
+
+// Name tags such as {{firstName}}. Safe to use in the browser (previews) and on the server (sending).
+
 export interface MergeTagData {
   firstName?: string;
   lastName?: string;
   email?: string;
-  city?: string;
-  investmentRange?: string;
-  advisorName?: string;
   campaignName?: string;
-  companyAddress?: string;
   supportEmail?: string;
-  campaignId?: string;
-  recipientId?: string;
+  unsubscribeUrl?: string;
+  viewUrl?: string;
 }
 
+/** The tags offered in the template editor. */
 export const AVAILABLE_MERGE_TAGS = [
-  { tag: '{{firstName}}', description: "Recipient's first name", example: 'John' },
-  { tag: '{{lastName}}', description: "Recipient's last name", example: 'Doe' },
-  { tag: '{{email}}', description: "Recipient's email address", example: 'john@example.com' },
-  { tag: '{{city}}', description: "Recipient's city", example: 'New York' },
-  { tag: '{{investmentRange}}', description: "Recipient's investment range", example: '$10k - $50k' },
-  { tag: '{{advisorName}}', description: 'Assigned advisor name', example: 'Sarah Smith' },
-  { tag: '{{currentDate}}', description: 'Current formatted date', example: new Date().toLocaleDateString() },
-  { tag: '{{currentYear}}', description: 'Current year', example: new Date().getFullYear().toString() },
-  { tag: '{{campaignName}}', description: 'Name of the campaign', example: 'Q3 Newsletter' },
-  { tag: '{{companyAddress}}', description: 'Company physical address', example: '123 Finance St, NY' },
-  { tag: '{{supportEmail}}', description: 'Support email address', example: 'support@knowith.com' },
-  { tag: '{{unsubscribe}}', description: 'Unsubscribe link', example: 'https://...' },
-  { tag: '{{viewInBrowser}}', description: 'View in browser link', example: 'https://...' },
+  { tag: '{{firstName}}', label: 'First Name', description: "The person's first name" },
+  { tag: '{{lastName}}', label: 'Last Name', description: "The person's surname" },
+  { tag: '{{email}}', label: 'Email Address', description: "The person's email" },
+  { tag: '{{company}}', label: 'Company', description: 'Knowith Capital' },
+  { tag: '{{companyAddress}}', label: 'Office Address', description: 'Our office address' },
+  { tag: '{{supportEmail}}', label: 'Our Email', description: 'The reply-to address' },
+  { tag: '{{campaignName}}', label: 'Campaign Name', description: 'Name of this campaign' },
+  { tag: '{{currentDate}}', label: "Today's Date", description: 'The day it is sent' },
+  { tag: '{{currentYear}}', label: 'Year', description: 'The current year' },
 ];
 
-export function renderMergeTags(html: string, data: MergeTagData): string {
-  let renderedHtml = html;
-  
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-  const currentDate = new Date();
-  
+/** Used in the preview and in test emails. */
+export const SAMPLE_PERSON = { firstName: 'Test', lastName: 'User', email: 'test@example.com' };
+
+const TAG_RE = /\{\{\s*(\w+)\s*\}\}/g;
+
+export const escapeHtml = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** Fills in the tags. A tag we do not know is removed, so nobody ever receives a raw {{tag}}. */
+export function renderMergeTags(text: string, data: MergeTagData, opts: { html: boolean } = { html: true }): string {
+  const now = new Date();
+  const inIndia = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', ...o }).format(now);
+
   const tags: Record<string, string> = {
-    '{{firstName}}': data.firstName || '',
-    '{{lastName}}': data.lastName || '',
-    '{{email}}': data.email || '',
-    '{{city}}': data.city || '',
-    '{{investmentRange}}': data.investmentRange || '',
-    '{{advisorName}}': data.advisorName || 'Your Advisor',
-    '{{currentDate}}': currentDate.toLocaleDateString(),
-    '{{currentYear}}': currentDate.getFullYear().toString(),
-    '{{campaignName}}': data.campaignName || '',
-    '{{companyAddress}}': data.companyAddress || 'Knowith Capital Headquarters',
-    '{{supportEmail}}': data.supportEmail || 'support@knowith.com',
+    firstname: data.firstName?.trim() || 'Investor',
+    lastname: data.lastName?.trim() || '',
+    email: data.email || '',
+    company: SITE_NAME,
+    companyaddress: COMPANY_ADDRESS,
+    supportemail: data.supportEmail || COMPANY_EMAIL,
+    advisorname: `the ${SITE_NAME} team`,
+    campaignname: data.campaignName || '',
+    currentdate: inIndia({ day: 'numeric', month: 'long', year: 'numeric' }),
+    currentyear: inIndia({ year: 'numeric' }),
+    unsubscribe: data.unsubscribeUrl || '#',
+    unsubscribeurl: data.unsubscribeUrl || '#',
+    viewinbrowser: data.viewUrl || '#',
   };
 
-  // Generate dynamic links if ids are provided
-  if (data.campaignId && data.recipientId) {
-    tags['{{unsubscribe}}'] = `${baseUrl}/api/v1/campaigns/unsubscribe?c=${data.campaignId}&r=${data.recipientId}`;
-    tags['{{viewInBrowser}}'] = `${baseUrl}/campaigns/view?c=${data.campaignId}&r=${data.recipientId}`;
-  } else {
-    tags['{{unsubscribe}}'] = `${baseUrl}/unsubscribe`;
-    tags['{{viewInBrowser}}'] = `${baseUrl}/view`;
-  }
-
-  // Replace all tags in the HTML
-  for (const [tag, value] of Object.entries(tags)) {
-    // Escape string for regex and replace all occurrences globally
-    const regex = new RegExp(tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
-    renderedHtml = renderedHtml.replace(regex, value);
-  }
-
-  return renderedHtml;
+  return text.replace(TAG_RE, (_, name: string) => {
+    const value = tags[name.toLowerCase()] ?? '';
+    return opts.html ? escapeHtml(value) : value;
+  });
 }

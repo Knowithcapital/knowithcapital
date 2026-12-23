@@ -13,6 +13,16 @@ export interface BrevoEmail {
   tags?: string[];
   /** content must be base64 */
   attachments?: { filename: string; content: string }[];
+  /** Brevo refuses a second email with the same key, so a retry cannot reach someone twice. */
+  idempotencyKey?: string;
+}
+
+/** An answer from Brevo that says why the email was not accepted. */
+export class BrevoError extends Error {
+  constructor(message: string, readonly status: number, readonly code?: string) {
+    super(message);
+    this.name = 'BrevoError';
+  }
 }
 
 /** Accepts "Name <a@b.com>" or "a@b.com". */
@@ -38,10 +48,16 @@ export async function sendBrevoEmail(apiKey: string, mail: BrevoEmail): Promise<
       ...(mail.attachments?.length
         ? { attachment: mail.attachments.map(a => ({ name: a.filename, content: a.content })) }
         : {}),
+      ...(mail.idempotencyKey ? { headers: { IdempotencyKey: mail.idempotencyKey } } : {}),
     }),
+    signal: AbortSignal.timeout(20_000),
   });
 
-  const body: { message?: string; messageId?: string } = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body?.message || `Brevo error ${res.status}`);
+  const body: { message?: string; messageId?: string; code?: string } = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    // This exact email was already accepted earlier, so there is nothing left to do
+    if (mail.idempotencyKey && body?.code === 'duplicate_request') return undefined;
+    throw new BrevoError(body?.message || `Brevo error ${res.status}`, res.status, body?.code);
+  }
   return body?.messageId;
 }

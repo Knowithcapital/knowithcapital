@@ -1,6 +1,7 @@
 import { requireAdmin } from '@/lib/auth/guards';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { unsubscribedAmong } from '@/lib/campaigns/sender';
 import { z } from 'zod';
 
 export async function GET(
@@ -41,7 +42,9 @@ export async function GET(
 }
 
 const AddRecipientsBody = z.object({
-  contactIds: z.array(z.string()).min(1, 'At least one contact is required'),
+  contactIds: z.array(z.string()).min(1, 'Choose at least one person'),
+  /** Make this the whole list, removing anyone not on it (used when editing a draft). */
+  replace: z.boolean().optional(),
 });
 
 export async function POST(
@@ -54,12 +57,16 @@ export async function POST(
   try {
     const { id } = await params;
     const body = await req.json();
-    const { contactIds } = AddRecipientsBody.parse(body);
+    const { contactIds, replace } = AddRecipientsBody.parse(body);
 
     const campaign = await prisma.campaign.findUnique({ where: { id } });
     if (!campaign) {
       return NextResponse.json({ error: 'Campaign not found' }, { status: 404 });
     }
+    if (campaign.status !== 'DRAFT') {
+      return NextResponse.json({ error: 'People can only be changed while the campaign is a draft' }, { status: 400 });
+    }
+    if (replace) await prisma.campaignRecipient.deleteMany({ where: { campaignId: id } });
 
     // Fetch contacts
     const contacts = await prisma.emailContact.findMany({
@@ -74,10 +81,7 @@ export async function POST(
     const existingEmails = new Set(existingRecipients.map((r) => r.email.toLowerCase()));
 
     // Get unsubscribed emails
-    const unsubscribed = await prisma.unsubscribe.findMany({
-      select: { email: true },
-    });
-    const unsubscribedEmails = new Set(unsubscribed.map((u) => u.email.toLowerCase()));
+    const unsubscribedEmails = await unsubscribedAmong(contacts.map((c) => c.email));
 
     // Filter out duplicates and unsubscribed
     const newRecipients = contacts
@@ -89,7 +93,7 @@ export async function POST(
         campaignId: id,
         contactId: contact.id,
         email: contact.email,
-        name: `${contact.firstName} ${contact.lastName}`,
+        name: `${contact.firstName} ${contact.lastName}`.trim(),
         status: 'PENDING',
       }));
 
@@ -106,7 +110,7 @@ export async function POST(
         activities: {
           create: {
             action: 'RECIPIENT_ADDED',
-            description: `Added ${newRecipients.length} recipients (${contacts.length - newRecipients.length} skipped: duplicates or unsubscribed)`,
+            description: `Added ${newRecipients.length} people${contacts.length > newRecipients.length ? ` (${contacts.length - newRecipients.length} skipped: already added or unsubscribed)` : ''}`,
           },
         },
       },
@@ -119,7 +123,7 @@ export async function POST(
     });
   } catch (error: any) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: 'Validation failed', details: (error as any).errors }, { status: 400 });
+      return NextResponse.json({ error: error.issues[0]?.message || 'Please check the form' }, { status: 400 });
     }
     console.error('[Recipients Add Error]:', error);
     return NextResponse.json({ error: 'Failed to add recipients' }, { status: 500 });

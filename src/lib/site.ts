@@ -11,6 +11,12 @@ export const PHONE_DISPLAY = '+91 95097 58200';
 export const PHONE_DIGITS = '919509758200';
 export const WHATSAPP_URL = `https://wa.me/${PHONE_DIGITS}`;
 
+/** The mailbox that campaign emails come from and that replies go to. */
+export const COMPANY_EMAIL = 'invest@knowithcapital.com';
+
+/** Office address, shown at the bottom of campaign emails. */
+export const COMPANY_ADDRESS = 'Near Jain Digital Mart, Hiran Magri, Udaipur, Rajasthan';
+
 /**
  * AMFI registration number shown in the footer and trust bar.
  * 46498 is the number on Abhinav's own market-cycle pages and results tracker; confirm it is the one

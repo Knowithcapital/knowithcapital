@@ -140,11 +140,11 @@ export const defaultTemplates: DefaultTemplate[] = [
         <p>Here's a summary of the latest investment landscape and strategic recommendations.</p>
         <div style="text-align: center; margin: 24px 0;">
           <div style="display: inline-block; text-align: center; padding: 16px 24px; background: #f0fdf4; border-radius: 8px; margin: 8px;">
-            <div style="font-size: 28px; font-weight: 700; color: #16a34a;">+12.4%</div>
+            <div style="font-size: 28px; font-weight: 700; color: #16a34a;">[Add return]</div>
             <div style="font-size: 12px; color: #6b7280; text-transform: uppercase;">Portfolio Return</div>
           </div>
           <div style="display: inline-block; text-align: center; padding: 16px 24px; background: #f9fafb; border-radius: 8px; margin: 8px;">
-            <div style="font-size: 28px; font-weight: 700; color: #1e3a5f;">85</div>
+            <div style="font-size: 28px; font-weight: 700; color: #1e3a5f;">[Add score]</div>
             <div style="font-size: 12px; color: #6b7280; text-transform: uppercase;">Health Score</div>
           </div>
         </div>
@@ -195,14 +195,14 @@ export const defaultTemplates: DefaultTemplate[] = [
         <div style="text-align: center; margin: 24px 0;">
           <div style="display: inline-block; text-align: center; padding: 16px 24px; background: #f9fafb; border-radius: 8px; margin: 8px;">
             <div style="font-size: 12px; color: #6b7280; text-transform: uppercase;">Diversification</div>
-            <div style="font-size: 28px; font-weight: 700; color: #1e3a5f;">Good</div>
+            <div style="font-size: 28px; font-weight: 700; color: #1e3a5f;">[Add result]</div>
           </div>
           <div style="display: inline-block; text-align: center; padding: 16px 24px; background: #f9fafb; border-radius: 8px; margin: 8px;">
             <div style="font-size: 12px; color: #6b7280; text-transform: uppercase;">Risk Level</div>
-            <div style="font-size: 28px; font-weight: 700; color: #f59e0b;">Moderate</div>
+            <div style="font-size: 28px; font-weight: 700; color: #f59e0b;">[Add level]</div>
           </div>
         </div>
-        <p>We have identified 3 actionable recommendations to optimize your portfolio allocation.</p>
+        <p>[Write your main points here]</p>
         <div style="text-align: center; margin: 32px 0;">
           <a href="#" style="display: inline-block; background: linear-gradient(135deg, #c5a55a 0%, #b8963e 100%); color: #ffffff; text-decoration: none; padding: 14px 40px; border-radius: 6px; font-weight: 600;">View Full Review</a>
         </div>
@@ -253,9 +253,9 @@ export const defaultTemplates: DefaultTemplate[] = [
         <p>We're pleased to invite you to an exclusive event hosted by Knowith Capital.</p>
         <div style="background: #f9fafb; padding: 24px; border-radius: 8px; margin: 24px 0; text-align: center;">
           <p style="margin: 0; font-size: 13px; color: #6b7280; text-transform: uppercase; letter-spacing: 1px;">Event Details</p>
-          <p style="margin: 12px 0 4px; font-size: 18px; font-weight: 600; color: #1e3a5f;">Wealth Building Strategies for 2026</p>
-          <p style="margin: 4px 0; color: #4b5563;">📅 Date & Time TBD</p>
-          <p style="margin: 4px 0; color: #4b5563;">📍 Virtual / In-Person</p>
+          <p style="margin: 12px 0 4px; font-size: 18px; font-weight: 600; color: #1e3a5f;">[Add event title]</p>
+          <p style="margin: 4px 0; color: #4b5563;">📅 [Add date and time]</p>
+          <p style="margin: 4px 0; color: #4b5563;">📍 [Add place or online link]</p>
         </div>
         <div style="text-align: center; margin: 32px 0;">
           <a href="#" style="display: inline-block; background: linear-gradient(135deg, #c5a55a 0%, #b8963e 100%); color: #ffffff; text-decoration: none; padding: 14px 40px; border-radius: 6px; font-weight: 600;">RSVP Now</a>

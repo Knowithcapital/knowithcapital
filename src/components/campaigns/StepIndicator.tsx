@@ -12,6 +12,7 @@ interface StepIndicatorProps {
 export function StepIndicator({ steps, currentStep }: StepIndicatorProps) {
   return (
     <div className="w-full">
+      <div className="px-8">
       <div className="relative flex items-center justify-between w-full">
         {/* Background track line */}
         <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-[2px] bg-[#2E2E3E]/50 rounded-full" />
@@ -59,6 +60,7 @@ export function StepIndicator({ steps, currentStep }: StepIndicatorProps) {
             </div>
           );
         })}
+      </div>
       </div>
       <div className="h-10" /> {/* Spacer for labels */}
     </div>

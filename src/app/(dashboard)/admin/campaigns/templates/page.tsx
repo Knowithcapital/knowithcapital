@@ -50,20 +50,24 @@ export default function TemplatesLibraryPage() {
   };
 
   const handleDelete = async (id: string) => {
+    const name = templates.find(t => t.id === id)?.name;
+    if (!confirm(`Delete the template "${name}"? This cannot be undone.`)) return;
     try {
-      await fetch(`/api/v1/templates/${id}`, { method: 'DELETE' });
+      const res = await fetch(`/api/v1/templates/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error);
       setTemplates(templates.filter(t => t.id !== id));
     } catch (error) {
-      console.error('Failed to delete', error);
+      alert((error as Error).message || 'The template was not deleted. Please try again.');
     }
   };
 
   const handleDuplicate = async (id: string) => {
     try {
-      await fetch(`/api/v1/templates/${id}/duplicate`, { method: 'POST' });
+      const res = await fetch(`/api/v1/templates/${id}/duplicate`, { method: 'POST' });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error);
       fetchTemplates();
     } catch (error) {
-      console.error('Failed to duplicate', error);
+      alert((error as Error).message || 'The template was not copied. Please try again.');
     }
   };
 
@@ -138,7 +142,7 @@ export default function TemplatesLibraryPage() {
                 <div>
                   <h3 className="text-lg font-medium text-white">No templates found</h3>
                   <p className="text-gray-400 text-sm mt-1 max-w-md mx-auto">
-                    {search ? 'Try adjusting your search criteria.' : 'You have no templates yet. Create your first one or seed the default templates to get started quickly.'}
+                    {search ? 'Try adjusting your search criteria.' : 'You have no templates yet. Create your first one, or add the 10 ready-made templates.'}
                   </p>
                 </div>
                 {!search && templates.length === 0 && (
@@ -148,7 +152,7 @@ export default function TemplatesLibraryPage() {
                     className="mt-4 flex items-center gap-2 px-6 py-2 bg-[#1E1E2E] border border-[#2E2E3E] rounded-lg text-sm font-medium hover:bg-[#2A2A3A] transition-colors disabled:opacity-50"
                   >
                     <Database className="w-4 h-4 text-indigo-400" />
-                    {seeding ? 'Seeding...' : 'Seed Default Templates'}
+                    {seeding ? 'Adding...' : 'Add ready-made templates'}
                   </button>
                 )}
               </div>
@@ -158,7 +162,7 @@ export default function TemplatesLibraryPage() {
                   <TemplateCard 
                     key={template.id} 
                     template={template} 
-                    onEdit={() => router.push(`/campaigns/templates/${template.id}/edit`)}
+                    onEdit={() => router.push(`/admin/campaigns/templates/${template.id}/edit`)}
                     onDelete={() => handleDelete(template.id)}
                     onDuplicate={() => handleDuplicate(template.id)}
                   />

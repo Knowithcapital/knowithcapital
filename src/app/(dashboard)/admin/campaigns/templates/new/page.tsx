@@ -32,7 +32,7 @@ export default function NewTemplatePage() {
     if (!formData.name || !formData.content) return;
     setLoading(true);
     try {
-      await fetch('/api/v1/templates', {
+      const res = await fetch('/api/v1/templates', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -40,9 +40,10 @@ export default function NewTemplatePage() {
           htmlContent: formData.content,
         }),
       });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error);
       router.push('/admin/campaigns/templates');
     } catch (error) {
-      console.error('Failed to save template', error);
+      alert((error as Error).message || 'The template was not saved. Please try again.');
       setLoading(false);
     }
   };
@@ -107,7 +108,7 @@ export default function NewTemplatePage() {
             />
           ) : (
             <div className="max-w-2xl mx-auto p-8 space-y-6">
-              <h2 className="text-xl font-bold mb-6">Template Settings</h2>
+              <h2 className="text-xl font-bold text-white mb-6">Template Settings</h2>
               
               <div className="space-y-2">
                 <label className="text-sm font-medium text-gray-400">Template Category</label>

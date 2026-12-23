@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { use } from 'react';
 import { ArrowLeft, Save, LayoutTemplate } from 'lucide-react';
 import { TemplateEditor } from "@/components/campaigns/TemplateEditor";
+import { HtmlTemplateEditor } from "@/components/campaigns/HtmlTemplateEditor";
 
 const CATEGORIES = ['Welcome', 'Newsletter', 'Investment', 'Market', 'Portfolio', 'Tax', 'Event', 'Webinar', 'Greeting', 'Product', 'General'];
 
@@ -58,7 +59,8 @@ export default function EditTemplatePage({ params }: { params: Promise<{ id: str
       const res = await fetch(`/api/v1/templates/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        // No jsonContent for ready-made templates, so they keep opening in the simple editor
+        body: JSON.stringify({ ...formData, jsonContent: formData.jsonContent || undefined })
       });
       if (res.ok) {
         router.push('/admin/campaigns/templates');
@@ -68,6 +70,7 @@ export default function EditTemplatePage({ params }: { params: Promise<{ id: str
       }
     } catch (err) {
       console.error(err);
+      alert('The template was not saved. Check your internet connection and try again.');
     } finally {
       setSaving(false);
     }
@@ -132,7 +135,13 @@ export default function EditTemplatePage({ params }: { params: Promise<{ id: str
       <main className="flex-1 flex overflow-hidden">
         {/* Editor Area */}
         <div className="flex-1 bg-[#0A0A0F] overflow-y-auto">
-          {activeTab === 'editor' ? (
+          {activeTab === 'editor' && !formData.jsonContent ? (
+            // Ready-made templates are plain HTML; the block editor would replace them with a blank design
+            <HtmlTemplateEditor
+              html={formData.htmlContent}
+              onChange={html => setFormData(prev => ({ ...prev, htmlContent: html }))}
+            />
+          ) : activeTab === 'editor' ? (
             <TemplateEditor 
               initialContent={formData.jsonContent} 
               onChange={(html, json) => {
@@ -189,16 +198,17 @@ export default function EditTemplatePage({ params }: { params: Promise<{ id: str
                   </div>
                 </div>
 
-                <div className="bg-[#151515]/60 backdrop-blur-xl border border-[#2E2E3E]/50 rounded-2xl p-6">
+                {/* A block design rebuilds its HTML, so changes made here would be lost */}
+                {!formData.jsonContent && <div className="bg-[#151515]/60 backdrop-blur-xl border border-[#2E2E3E]/50 rounded-2xl p-6">
                   <h2 className="text-lg font-medium text-white mb-4">Raw HTML (Advanced)</h2>
-                  <p className="text-sm text-gray-400 mb-4">You can manually edit the HTML code here, though using the visual editor is recommended.</p>
+                  <p className="text-sm text-gray-400 mb-4">You can manually edit the HTML code here, but the Design tab is easier.</p>
                   <textarea
                     value={formData.htmlContent}
                     onChange={(e) => setFormData({...formData, htmlContent: e.target.value})}
                     className="w-full bg-[#0A0A0F] border border-[#2E2E3E] rounded-lg p-4 text-sm text-green-400 font-mono focus:outline-none focus:border-blue-500 overflow-y-auto h-64 resize-y transition-colors"
                     spellCheck={false}
                   />
-                </div>
+                </div>}
               </div>
             </div>
           )}

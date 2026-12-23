@@ -2,7 +2,7 @@
 
 import React from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts";
-import { Users, Mail, MailOpen, MousePointerClick, AlertCircle, RefreshCcw } from "lucide-react";
+import { Users, Mail, MailOpen, MousePointerClick, AlertCircle } from "lucide-react";
 import { motion } from "framer-motion";
 
 export interface AnalyticsData {
@@ -49,14 +49,13 @@ export function AnalyticsDashboard({ analytics = {}, campaignId }: AnalyticsDash
 
   const chartData = [
     { name: "Opened", value: safeAnalytics.totalOpened, color: COLORS.opened },
-    { name: "Delivered (Unopened)", value: Math.max(0, safeAnalytics.totalDelivered - safeAnalytics.totalOpened), color: COLORS.delivered },
-    { name: "Bounced", value: safeAnalytics.totalBounced, color: COLORS.bounced },
+    { name: "Sent, not opened", value: Math.max(0, safeAnalytics.totalDelivered - safeAnalytics.totalOpened), color: COLORS.delivered },
     { name: "Failed", value: safeAnalytics.totalFailed, color: COLORS.failed },
   ].filter(item => item.value > 0);
 
   const stats = [
-    { label: "Total Sent", value: safeAnalytics.totalRecipients, icon: Users, color: "text-gray-300" },
-    { label: "Delivered", value: safeAnalytics.deliveryRate.toFixed(1) + "%", count: safeAnalytics.totalDelivered, icon: Mail, color: "text-emerald-400" },
+    { label: "People", value: safeAnalytics.totalRecipients, icon: Users, color: "text-gray-300" },
+    { label: "Sent", value: safeAnalytics.deliveryRate.toFixed(1) + "%", count: safeAnalytics.totalDelivered, icon: Mail, color: "text-emerald-400" },
     { label: "Open Rate", value: safeAnalytics.openRate.toFixed(1) + "%", count: safeAnalytics.totalOpened, icon: MailOpen, color: "text-blue-400" },
     { label: "Click Rate", value: safeAnalytics.clickRate.toFixed(1) + "%", count: safeAnalytics.totalClicked, icon: MousePointerClick, color: "text-violet-400" },
   ];
@@ -132,9 +131,9 @@ export function AnalyticsDashboard({ analytics = {}, campaignId }: AnalyticsDash
           transition={{ delay: 0.5 }}
           className="glass-panel p-6 lg:col-span-2 flex flex-col justify-center"
         >
-          <h3 className="text-sm font-medium text-gray-300 mb-6 font-playfair">Advanced Metrics</h3>
+          <h3 className="text-sm font-medium text-gray-300 mb-6 font-playfair">More details</h3>
           
-          <div className="grid grid-cols-2 gap-6">
+          <div className="grid gap-6">
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="text-gray-400">Click-to-Open Rate</span>
@@ -145,37 +144,16 @@ export function AnalyticsDashboard({ analytics = {}, campaignId }: AnalyticsDash
               </div>
               <p className="text-[10px] text-gray-500">Percentage of openers who clicked a link</p>
             </div>
-            
-            <div className="space-y-2">
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-400">Bounce Rate</span>
-                <span className="text-amber-400 font-medium">{safeAnalytics.bounceRate.toFixed(1)}%</span>
-              </div>
-              <div className="w-full bg-[#151515] rounded-full h-2 overflow-hidden border border-[#2E2E3E]">
-                <div className="bg-amber-500 h-2 rounded-full" style={{ width: `${Math.min(100, safeAnalytics.bounceRate * 5)}%` }}></div>
-              </div>
-              <p className="text-[10px] text-gray-500">Percentage of emails that could not be delivered</p>
-            </div>
           </div>
           
-          <div className="mt-8 grid grid-cols-2 gap-4">
+          <div className="mt-8 grid gap-4">
              <div className="bg-red-500/10 border border-red-500/20 p-4 rounded-xl flex items-center gap-4">
                 <div className="p-2 bg-red-500/20 text-red-400 rounded-full">
                   <AlertCircle className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-xs text-gray-400">Failed Deliveries</div>
+                  <div className="text-xs text-gray-400">Could not be sent</div>
                   <div className="text-lg font-bold text-white">{safeAnalytics.totalFailed}</div>
-                </div>
-             </div>
-             
-             <div className="bg-amber-500/10 border border-amber-500/20 p-4 rounded-xl flex items-center gap-4">
-                <div className="p-2 bg-amber-500/20 text-amber-400 rounded-full">
-                  <RefreshCcw className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="text-xs text-gray-400">Bounced Emails</div>
-                  <div className="text-lg font-bold text-white">{safeAnalytics.totalBounced}</div>
                 </div>
              </div>
           </div>

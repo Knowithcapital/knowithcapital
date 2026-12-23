@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { Search, Plus, Edit2, Trash2, X, Users, Mail, Phone } from 'lucide-react';
+import { Search, Plus, Edit2, Trash2, X, Users, Mail, Phone, Upload } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Pagination, { usePagination } from '@/components/ui/Pagination';
+import { readPeopleSheet } from '@/lib/peopleSheet';
 
 type Contact = {
   id: string;
@@ -12,12 +13,15 @@ type Contact = {
   email: string;
   mobile: string | null;
   createdAt: string;
+  unsubscribed?: boolean;
 };
 
 export default function ContactsPage() {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [importing, setImporting] = useState(false);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingContact, setEditingContact] = useState<Contact | null>(null);
@@ -48,6 +52,37 @@ export default function ContactsPage() {
     fetchContacts();
   }, []);
 
+  const importPeople = async (body: () => Promise<object>) => {
+    setImporting(true);
+    setMessage(null);
+    try {
+      const res = await fetch('/api/v1/contacts/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(await body()),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || 'The import did not work. Please try again.');
+      const parts = [`${json.added} added`, `${json.existing} already in the Audience`];
+      if (json.invalid?.length) parts.push(`${json.invalid.length} skipped (email address not valid)`);
+      setMessage({ ok: true, text: parts.join(' · ') });
+      await fetchContacts();
+    } catch (err) {
+      setMessage({ ok: false, text: (err as Error).message });
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const importFile = (file?: File) => {
+    if (!file) return;
+    importPeople(async () => {
+      const rows = await readPeopleSheet(file);
+      if (rows.length === 0) throw new Error('No email addresses were found in that file. It needs a Name column and an Email column.');
+      return { rows };
+    });
+  };
+
   const handleOpenModal = (contact?: Contact) => {
     if (contact) {
       setEditingContact(contact);
@@ -66,7 +101,7 @@ export default function ContactsPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.firstName || !formData.lastName || !formData.email) return;
+    if (!formData.firstName || !formData.email) return;
 
     try {
       const url = editingContact ? `/api/v1/contacts/${editingContact.id}` : '/api/v1/contacts';
@@ -115,22 +150,43 @@ export default function ContactsPage() {
   return (
     <div className="min-h-screen bg-[#050505] text-white p-8">
       <div className="max-w-6xl mx-auto space-y-8">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-indigo-500 flex items-center gap-3">
               <Users className="w-8 h-8 text-blue-400" />
               Audience
             </h1>
-            <p className="text-gray-400 mt-2 text-sm">Manage your email marketing contacts</p>
+            <p className="text-gray-400 mt-2 text-sm">The people you can send campaigns to. Anyone who unsubscribes stays on the list but is never emailed.</p>
           </div>
-          <button
-            onClick={() => handleOpenModal()}
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity"
-          >
-            <Plus className="w-4 h-4" />
-            Add Contact
-          </button>
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            <button
+              onClick={() => { if (confirm('Copy everyone who is approved under Client Access into the Audience? Nobody is emailed by this.')) importPeople(async () => ({ source: 'clients' })); }}
+              disabled={importing}
+              className="flex items-center gap-2 px-4 py-2 bg-[#1A1A24] border border-[#2E2E3E] rounded-lg text-sm font-medium hover:bg-[#252535] transition-colors disabled:opacity-50"
+            >
+              <Users className="w-4 h-4 text-blue-400" />
+              Copy from Client Access
+            </button>
+            <label className={`flex items-center gap-2 px-4 py-2 bg-[#1A1A24] border border-[#2E2E3E] rounded-lg text-sm font-medium hover:bg-[#252535] transition-colors cursor-pointer ${importing ? 'opacity-50 pointer-events-none' : ''}`}>
+              <Upload className="w-4 h-4 text-blue-400" />
+              Upload Excel or CSV
+              <input type="file" accept=".xlsx,.csv" className="hidden" disabled={importing} onChange={e => { importFile(e.target.files?.[0]); e.target.value = ''; }} />
+            </label>
+            <button
+              onClick={() => handleOpenModal()}
+              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity"
+            >
+              <Plus className="w-4 h-4" />
+              Add Contact
+            </button>
+          </div>
         </div>
+
+        {(importing || message) && (
+          <div className={`px-4 py-3 rounded-lg text-sm border ${message && !message.ok ? 'bg-red-500/10 border-red-500/20 text-red-300' : 'bg-blue-500/10 border-blue-500/20 text-blue-200'}`}>
+            {importing ? 'Adding people…' : message?.text}
+          </div>
+        )}
 
         <div className="bg-[#151515]/60 backdrop-blur-xl border border-[#2E2E3E]/50 rounded-2xl shadow-2xl overflow-hidden p-6 space-y-6">
           <div className="relative w-full sm:w-64">
@@ -171,6 +227,7 @@ export default function ContactsPage() {
                         <div className="flex items-center gap-2">
                           <Mail className="w-4 h-4 text-gray-500" />
                           {contact.email}
+                          {contact.unsubscribed && <span className="px-2 py-0.5 rounded-full text-[11px] bg-amber-500/10 text-amber-400 border border-amber-500/20">Unsubscribed</span>}
                         </div>
                       </td>
                       <td className="px-6 py-4">
@@ -219,7 +276,7 @@ export default function ContactsPage() {
               className="bg-[#151515] border border-[#2E2E3E] rounded-2xl p-6 max-w-md w-full shadow-2xl"
             >
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xl font-bold">{editingContact ? 'Edit Contact' : 'New Contact'}</h3>
+                <h3 className="text-xl font-bold text-white">{editingContact ? 'Edit Contact' : 'New Contact'}</h3>
                 <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-white">
                   <X className="w-5 h-5" />
                 </button>
@@ -238,9 +295,8 @@ export default function ContactsPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-gray-400 mb-1">Last Name (Surname) *</label>
+                    <label className="block text-xs font-medium text-gray-400 mb-1">Last Name (Surname)</label>
                     <input
-                      required
                       type="text"
                       value={formData.lastName}
                       onChange={e => setFormData({...formData, lastName: e.target.value})}
@@ -278,7 +334,7 @@ export default function ContactsPage() {
                   </button>
                   <button
                     type="submit"
-                    disabled={!formData.firstName || !formData.lastName || !formData.email}
+                    disabled={!formData.firstName || !formData.email}
                     className="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
                   >
                     Save Contact

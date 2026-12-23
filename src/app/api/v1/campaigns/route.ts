@@ -1,6 +1,7 @@
 import { requireAdmin } from '@/lib/auth/guards';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { COMPANY_EMAIL, SITE_NAME } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 import { z } from 'zod';
@@ -11,8 +12,8 @@ const CreateCampaignBody = z.object({
   description: z.string().optional(),
   templateId: z.string().optional(),
   fromName: z.string().optional(),
-  fromEmail: z.string().email().optional(),
-  replyTo: z.string().email().optional(),
+  fromEmail: z.email('"From Email" is not a valid email address').optional(),
+  replyTo: z.email('"Reply To" is not a valid email address').optional(),
   tags: z.array(z.string()).optional(),
 });
 
@@ -94,9 +95,9 @@ export async function POST(req: Request) {
         subject: data.subject,
         description: data.description || null,
         templateId: data.templateId || null,
-        fromName: data.fromName || 'Knowith Capital',
-        fromEmail: data.fromEmail || 'invest@knowithcapital.com',
-        replyTo: data.replyTo || null,
+        fromName: data.fromName || SITE_NAME,
+        fromEmail: data.fromEmail || COMPANY_EMAIL,
+        replyTo: data.replyTo || COMPANY_EMAIL,
         tags: data.tags ? JSON.stringify(data.tags) : null,
         status: 'DRAFT',
         activities: {
@@ -115,7 +116,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ campaign }, { status: 201 });
   } catch (error: any) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: 'Validation failed', details: (error as any).errors }, { status: 400 });
+      return NextResponse.json({ error: error.issues[0]?.message || 'Please check the form' }, { status: 400 });
     }
     console.error('[Campaign Create Error]:', error);
     return NextResponse.json({ error: 'Failed to create campaign' }, { status: 500 });

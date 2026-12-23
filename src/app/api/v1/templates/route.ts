@@ -66,7 +66,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ template }, { status: 201 });
   } catch (error: any) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: 'Validation failed', details: (error as any).errors }, { status: 400 });
+      return NextResponse.json({ error: error.issues[0]?.message || 'Please check the form' }, { status: 400 });
     }
     console.error('[Template Create Error]:', error);
     return NextResponse.json({ error: 'Failed to create template' }, { status: 500 });

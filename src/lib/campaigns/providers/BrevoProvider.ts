@@ -1,5 +1,14 @@
-import { EmailProvider, EmailPayload, EmailResult } from './EmailProvider';
-import { sendBrevoEmail } from '@/lib/email/brevo';
+import { EmailProvider, EmailPayload, EmailResult, EmailErrorScope } from './EmailProvider';
+import { BrevoError, sendBrevoEmail } from '@/lib/email/brevo';
+
+function errorScope(err: unknown): EmailErrorScope {
+  // No answer at all (timeout, connection dropped)
+  if (!(err instanceof BrevoError)) return 'temporary';
+  const { status, code = '', message } = err;
+  if (status === 402 || status === 429 || status >= 500 || code === 'not_enough_credits' || /credits|quota|limit/i.test(message)) return 'temporary';
+  if (status === 401 || status === 403 || /unauthorized|permission_denied|account_under_validation/.test(code) || /sender|api.?key|ip address/i.test(message)) return 'account';
+  return 'recipient';
+}
 
 export class BrevoProvider implements EmailProvider {
   constructor(private apiKey: string) {}
@@ -14,10 +23,11 @@ export class BrevoProvider implements EmailProvider {
         replyTo: payload.replyTo,
         tags: payload.tags,
         attachments: payload.attachments,
+        idempotencyKey: payload.idempotencyKey,
       });
       return { success: true, messageId };
     } catch (err) {
-      return { success: false, error: err instanceof Error ? err.message : 'Unknown error occurred' };
+      return { success: false, error: err instanceof Error ? err.message : 'Unknown error occurred', scope: errorScope(err) };
     }
   }
 
