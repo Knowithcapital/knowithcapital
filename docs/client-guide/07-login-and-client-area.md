@@ -47,7 +47,7 @@ After signing in, clients can use these tools. They chat with the AI, answer a f
 - What they type is saved, and you can read it in **Admin → Chat Logs**.
 - They should not type PAN, bank details or passwords.
 
-> **The Tax Advisor still uses the 2024-25 tax rates.** Please tell clients not to depend on it until your developer updates it.
+> **The Tax Advisor still uses the 2024-25 tax rates.** Please tell clients not to depend on it until we update it.
 
 The tools give general guidance. They do not replace your advice.
 

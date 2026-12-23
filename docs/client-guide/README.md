@@ -2,7 +2,9 @@
 
 This guide explains your Knowith Capital website in simple English. It tells you **what each page shows**, **where the information comes from**, and **what you can change yourself**.
 
-**Last updated:** 23 December 2026
+**Prepared by:** Priyank Bohra
+
+**Last updated:** 24 December 2026
 
 ## Where to start
 
@@ -29,11 +31,11 @@ Everything you see comes from one of four places:
 1. **You.** Articles, questions, products, forms, client lists and reports. You change these in the admin panel.
 2. **Automatic.** Market prices and mutual fund numbers. Fund and global market numbers update by themselves every morning at about 6 AM.
 3. **AI.** Chat replies, the research tools, some estimates on Global Markets, and the article layout made from your PDF.
-4. **Fixed text.** Page wording, phone number and address. Your developer changes these for you.
+4. **Fixed text.** Page wording, phone number and address. We change these for you.
 
 ## What still needs attention before launch
 
-- **Website address:** the new website is at **knowithcapital.vercel.app**. The address www.knowithcapital.com still opens the old website. Your developer will move it.
+- **Website address:** the new website is at **knowithcapital.vercel.app**. The address www.knowithcapital.com still opens the old website. We will move it.
 - **Privacy Policy, Terms and Disclosures:** they still show Prudent's wording. You need wording for Knowith Capital.
 - **Email address:** the website still shows a sample email, `info@knowithcapital.demo`. Please tell us the real one.
 - **Home page claims:** please confirm the assets, years of experience, number of families, testimonials and registrations (guide 01).

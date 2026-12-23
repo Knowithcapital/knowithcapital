@@ -25,7 +25,7 @@ This guide explains what information the website keeps, where it is kept and who
 | Calculator numbers | Nobody. They are not saved |
 | Admin password and sign-in codes | Nobody. They are scrambled, so even we cannot read them |
 
-Your developer can also reach the database, because they look after the website. If you would like a written agreement about this, please ask.
+We can also reach the database, because we look after the website. If you would like a written agreement about this, please ask.
 
 ## Outside services the website uses
 
@@ -64,7 +64,7 @@ Your **client list and client reports are not sent to the AI.**
 
 1. Remove them in **Client Access**. This deletes their sign-in record and their report.
 2. Remove them from **Audience**, if they are there.
-3. Ask your developer to delete their old chats. These stay until someone deletes them.
+3. Ask us to delete their old chats. These stay until someone deletes them.
 
 ## Please fix before launch
 

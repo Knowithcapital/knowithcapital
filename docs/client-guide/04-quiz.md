@@ -19,7 +19,7 @@ The Quiz page has nine short games that teach people about investing in a fun wa
 ## What you can change
 
 - **Show or hide a game:** Admin → Games config. When this guide was updated, seven games were on. Season Survivor and Freedom Stack were off.
-- **Change a question or answer:** send the new wording to your developer. The questions and figures are fixed. They do not update by themselves.
+- **Change a question or answer:** send the new wording to us. The questions and figures are fixed. They do not update by themselves.
 
 ## Scores
 

@@ -20,7 +20,7 @@ The form is on the Contact page and at the bottom of the home page.
 2. They enter their name and email. Phone number and message are optional.
 3. They see a thank-you message, and you receive an email.
 
-An outside service called **Web3Forms** delivers the email. When your company email address is ready, tell your developer so that enquiries go to the right inbox.
+An outside service called **Web3Forms** delivers the email. When your company email address is ready, tell us so that enquiries go to the right inbox.
 
 **For a portfolio review,** the form tells the visitor that you will need their fund names, ISINs and number of units. You then reply to them yourself by email. The website does not prepare this review automatically.
 
@@ -37,7 +37,7 @@ This is the round chat button at the bottom left of the website. Visitors do not
 **What you should do**
 - Read **Chat Logs** every day in the first weeks.
 - Contact people marked **"Lead captured"** quickly.
-- If the AI gives a wrong or old answer about Knowith, send the correct information to your developer.
+- If the AI gives a wrong or old answer about Knowith, send the correct information to us.
 
 **Good to know**
 - The AI can make mistakes. It does not replace your advice.

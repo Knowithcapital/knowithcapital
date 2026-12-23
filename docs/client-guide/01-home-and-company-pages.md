@@ -15,26 +15,26 @@ This guide covers the Home page, Approach, Services, About, Why Choose Us, and t
 
 | Part | What it shows | Who can change it |
 |---|---|---|
-| Top section | Headline and three figures: assets managed, years of experience, families served | Developer |
+| Top section | Headline and three figures: assets managed, years of experience, families served | We do |
 | Investors are asking | Common questions and answers | **You**, in Admin → FAQs |
-| Trust bar | Your registrations and partners | Developer |
-| Approach, services, products | Short summaries | Developer |
-| Testimonials | Client quotes | Developer |
-| Calculator | A small SIP calculator | Developer |
+| Trust bar | Your registrations and partners | We do |
+| Approach, services, products | Short summaries | We do |
+| Testimonials | Client quotes | We do |
+| Calculator | A small SIP calculator | We do |
 | Insights and Perspectives | Your three newest articles | **You**, in Admin → Insights |
-| Contact | Address, phone, email and enquiry form | Developer |
+| Contact | Address, phone, email and enquiry form | We do |
 
 If no article is published, the Insights part hides itself.
 
 ## Approach, Services, About and Why Choose Us
 
-These pages have fixed text and pictures. To change a sentence, send the new wording to your developer. These pages do not store anything about visitors.
+These pages have fixed text and pictures. To change a sentence, send the new wording to us. These pages do not store anything about visitors.
 
 ## The bottom of every page (footer)
 
 - **Forms** opens the page where clients download forms. **You** add them in Admin → Forms.
 - **Privacy Policy, Terms of Service and Disclosures** open your legal pages. **You** change the wording in Admin → Legal Pages.
-- The disclaimer and ARN are changed by your developer.
+- The disclaimer and ARN are changed by us.
 
 ## Phone and WhatsApp
 

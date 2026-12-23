@@ -1,6 +1,6 @@
 # 08 — Admin panel guide
 
-The admin panel is the private "back office" of your website. From here you can add articles, upload client reports, approve clients, change questions and more. You do not need a developer for any of it.
+The admin panel is the private "back office" of your website. From here you can add articles, upload client reports, approve clients, change questions and more. You do not need our help for any of it.
 
 You cannot damage the website design from here. If you are not sure about something, use **Hide** instead of **Delete**. Anything hidden can be shown again. Anything deleted is gone for good.
 
@@ -34,10 +34,10 @@ You cannot damage the website design from here. If you are not sure about someth
 **Good to know**
 - You stay signed in for 8 hours. After that, sign in again.
 - After more than 5 wrong passwords, sign-in is locked for 1 hour. Wait, then try again.
-- Forgot your password? Ask your developer to reset it. There is no "forgot password" link.
+- Forgot your password? Ask us to reset it. There is no "forgot password" link.
 - To leave, click **Sign Out** at the bottom of the left menu. Always do this on a shared computer.
 
-> **About the address:** your new website is at **knowithcapital.vercel.app** for now. The address www.knowithcapital.com still opens the old website, so please do not use its admin page. Your developer will tell you when the new website has moved there.
+> **About the address:** your new website is at **knowithcapital.vercel.app** for now. The address www.knowithcapital.com still opens the old website, so please do not use its admin page. We will tell you when the new website has moved there.
 
 > **Be careful:** the admin password opens all client names, emails, chats and reports. Do not share it on WhatsApp or email.
 
@@ -316,7 +316,7 @@ To change it, type the new rate and click **Save**. After that, a **Reset to 6.5
 
 ## 12. Results Tracker
 
-**What it is for:** the Quarterly Results Tracker on the Insights page. It needs a special data file called **new.json**, which is prepared outside the website. If you do not prepare this file yourself, ask the person who does, or your developer.
+**What it is for:** the Quarterly Results Tracker on the Insights page. It needs a special data file called **new.json**, which is prepared outside the website. If you do not prepare this file yourself, ask the person who does, or ask us.
 
 ### Update the tracker
 1. Click **Choose update file (.json)** and pick `new.json`.
@@ -441,9 +441,9 @@ Open the campaign with the eye button.
 | **Clicked** | The person clicked a link or button in it |
 | **Failed** | It could not be sent. The reason is written under the status |
 
-The **Timeline** at the bottom tells the story of the campaign. If it paused by itself, the reason is there; please send that line to your developer.
+The **Timeline** at the bottom tells the story of the campaign. If it paused by itself, the reason is there; please send that line to us.
 
-An email that was sent but came back later (for example, a closed mailbox) is not shown here. Your developer can see those in Brevo, the email service.
+An email that was sent but came back later (for example, a closed mailbox) is not shown here. We can see those in Brevo, the email service.
 
 ---
 
@@ -474,18 +474,18 @@ An email that was sent but came back later (for example, a closed mailbox) is no
 | A client did not get the code | Ask them to check Spam. A client can ask for 3 codes an hour, and each works for 10 minutes |
 | A client is locked out | This happens after more than 2 wrong codes. They can try again after 1 hour |
 | A client cannot see their report | Check in **Portfolio Reports** that it was uploaded to the same email they sign in with |
-| "Failed to fetch" when uploading | Check your internet and try once more. If it happens again, send your developer a screenshot |
-| A PDF does not convert in Insights | Try again. If it fails twice, try a smaller PDF or send it to your developer |
+| "Failed to fetch" when uploading | Check your internet and try once more. If it happens again, send us a screenshot |
+| A PDF does not convert in Insights | Try again. If it fails twice, try a smaller PDF or send it to us |
 | My change is not on the website | Wait one minute, then refresh the page |
 | I am suddenly asked to sign in again | Your 8 hours are over. Sign in again |
 
-When you ask your developer for help, send a screenshot of the whole screen, and say what you clicked and at what time.
+When you ask us for help, send a screenshot of the whole screen, and say what you clicked and at what time.
 
 ---
 
 ## 17. What you cannot change here
 
-Please ask your developer to change these:
+Please ask us to change these:
 - The text on the Home, Approach, Services, About and Why Choose Us pages
 - The phone number, email, address, ARN and the figures on the home page
 - Quiz questions and calculator settings

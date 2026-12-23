@@ -39,4 +39,4 @@ The Calculators page has eight tools. They are free, and nobody needs to sign in
 ## Good to know
 
 - The answers are estimates, not promises. They assume the same return every year, which does not happen in real life.
-- To change a starting value or some wording, ask your developer.
+- To change a starting value or some wording, ask us.
